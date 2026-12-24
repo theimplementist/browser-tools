@@ -1,0 +1,21 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+(() => {
+  const { el, esc, need } = Kit;
+  const slug = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-");
+  // Your text might have code in it from somewhere else. Take out anything that could run or phone home.
+  const safe = (html, preview) => { const d = new DOMParser().parseFromString(html, "text/html"); d.querySelectorAll("script, iframe, object, embed, link, meta, style, form, base, svg, math, template").forEach((e) => e.remove()); d.querySelectorAll("*").forEach((e) => { for (const a of [...e.attributes]) if (/^on|^style$|^srcset$|^formaction$/i.test(a.name) || (/^(href|src|xlink:href|action|poster|background)$/i.test(a.name) && /^\s*(javascript|vbscript|data:text)/i.test(a.value.replace(/[\u0000-\u0020]/g, "")))) e.removeAttribute(a.name); if (preview && e.matches("img, video, audio, source, input[type=image]") && !/^data:image\//i.test(e.getAttribute("src") || "")) { const s = d.createElement("em"); s.textContent = `[Picture: ${e.getAttribute("alt") || e.getAttribute("src") || "no name"}]`; e.replaceWith(s); } if (preview && e.tagName === "A") { e.target = "_blank"; e.rel = "noopener noreferrer"; } }); const used = {}; d.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach((h) => { const s = slug(h.textContent) || "part"; used[s] = (used[s] ?? -1) + 1; h.id = used[s] ? `${s}-${used[s]}` : s; }); return d; };
+  Workshop.tool("markdown-writer", {
+    input: "# Start writing", rows: 18,
+    example: "# Otto’s sandwich\n\nA recipe with **one** ingredient and *no* regrets.\n\n## You need\n\n- [x] A sandwich\n- [ ] A box with feet\n\n## Steps\n\n1. Open the lid.\n2. Put the sandwich in.\n3. Wait.\n\n> It came back toasted.\n\n| Bread | Time |\n| --- | --- |\n| White | 2 min |\n| Rye | 3 min |\n\n```js\notto.eat(sandwich);\n```\n",
+    options: [{ id: "toc", type: "toggle", label: "Add a list of contents", value: false }, { id: "code", type: "toggle", label: "Show the HTML instead", value: false }, { id: "look", type: "toggle", label: "Make the saved page look nice", value: true }],
+    async run(text, o, job) {
+      await need("marked"); job.check(); const html = marked.parse(text).replace(/<input /g, '<input aria-label="Done" '); const build = (preview) => { const d = safe(html, preview); if (o.toc) { const h = [...d.querySelectorAll("h1,h2,h3")].slice(0, 200); if (h.length) { const low = Math.min(...h.map((x) => +x.tagName[1])); const ul = d.createElement("ul"); h.forEach((x) => { const li = d.createElement("li"); li.style.marginLeft = `${(x.tagName[1] - low) * 1.25}em`; const a = d.createElement("a"); a.textContent = x.textContent; if (!preview) a.href = `#${x.id}`; li.append(a); ul.append(li); }); const n = d.createElement("nav"); n.append(ul); d.body.prepend(n); } } return d; };
+      const page = build(false); const body = page.body.innerHTML.trim(); const title = page.querySelector("h1")?.textContent || "Page"; const css = o.look ? "<style>body{max-width:42rem;margin:3rem auto;padding:0 1.25rem;font:1.1rem/1.65 system-ui,sans-serif;color:#0e1626}pre{padding:1rem;overflow:auto;background:#f0f5fa;border-radius:.6rem}blockquote{margin-left:0;padding-left:1rem;border-left:4px solid #ff6b1a}table{border-collapse:collapse}td,th{padding:.4rem .8rem;border-bottom:1px solid #ccd6e2;text-align:left}img{max-width:100%}</style>\n" : ""; const full = `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(title)}</title>\n${css}</head>\n<body>\n${body}\n</body>\n</html>\n`;
+      const files = [{ name: `${slug(title) || "page"}.html`, blob: new Blob([full], { type: "text/html" }) }, { name: `${slug(title) || "page"}.md`, blob: new Blob([text], { type: "text/markdown" }) }]; if (o.code) return { text: body, mono: true, quiet: true, files, copy: body }; const view = el("div", { class: "prose" }); view.append(...document.importNode(build(true).body, true).childNodes); return { node: view, quiet: true, files, copy: body };
+    },
+  });
+})();

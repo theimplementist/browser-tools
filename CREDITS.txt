@@ -1,0 +1,38 @@
+﻿CREDITS: OTTO'S WORKSHOP
+
+Thank you to the people whose work helped make these tools.
+
+
+FONTS
+
+Name:     Gabarito
+By:       Naipe Foundry, Leandro Assis, Álvaro Franca and Felipe Casaprima
+          Copyright 2023 The Gabarito Project Authors
+Source:   https://github.com/naipefoundry/gabarito
+Licence:  OFL-1.1, full text in assets/fonts/Gabarito-OFL.txt
+Used for: headings, buttons and the letters in our logo
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+Name:     Onest
+By:       Dmitri Voloshin and Andrey Kudryavtsev
+          Copyright 2021 The Onest Project Authors
+Source:   https://github.com/simpals/onest
+Licence:  OFL-1.1, full text in assets/fonts/Onest-OFL.txt
+Used for: all other text
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+
+PICTURES
+
+Otto, the logo, the toy tools, the computer, the 64 tool icons and the sample
+photo of enamel mugs are ours, and LICENSE.txt covers them. The mugs in the
+photo are not real mugs.
+
+
+CODE
+
+Written for The Open Sourced.
+It is ours, and LICENSE.txt covers it.
+Some tools in the workshop are built on other people's libraries. Each one is
+credited in that tool's own CREDITS.txt, in tools/<name>/, and the full
+licences are in workshop/vendor/licenses/.

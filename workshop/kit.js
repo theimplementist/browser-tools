@@ -1,0 +1,481 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+// The kit: small helpers every tool shares. Nothing in here talks to a server.
+(() => {
+  const ROOT = document.body.dataset.root || "";
+  const LIBS = {
+    "pdf-lib": ["pdf-lib.min.js"], pdfjs: ["pdf.min.js"], fflate: ["fflate.js"], mp4: ["mp4-muxer.js"], gifenc: ["gifenc.js"],
+    qrcode: ["qrcode.js"], jsqr: ["jsQR.js"], marked: ["marked.umd.js"], barcode: ["JsBarcode.all.min.js"], upng: ["pako.min.js", "UPNG.js"],
+  };
+  const loaded = {};
+  const script = (src) => (loaded[src] ||= new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = ok;
+    s.onerror = () => { delete loaded[src]; s.remove(); no(new Error("Part of this tool didn’t load. Refresh the page and try again.")); };
+    document.head.append(s);
+  }));
+  const need = async (...names) => { for (const n of names) for (const f of LIBS[n]) await script(`${ROOT}workshop/vendor/${f}`); };
+
+  const el = (tag, props = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "style") e.style.cssText = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (k in e && !k.includes("-") && typeof v !== "string") e[k] = v;
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    e.append(...kids.flat().filter((x) => x != null && x !== false));
+    return e;
+  };
+  const pause = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+  const size = (b) => (b < 1000 ? `${b} B` : b < 1e6 ? `${(b / 1e3).toFixed(b < 1e4 ? 1 : 0)} KB` : b < 1e9 ? `${(b / 1e6).toFixed(b < 1e7 ? 2 : 1)} MB` : `${(b / 1e9).toFixed(2)} GB`);
+  const clock = (s) => { const m = Math.floor(s / 60); const r = s - m * 60; return `${m}:${r < 9.95 ? "0" : ""}${r.toFixed(1)}`; };
+  const base = (n) => n.replace(/\.[^.\/\\]+$/, "") || "file";
+  const ext = (n) => (n.match(/\.([^.\/\\]+)$/) || ["", ""])[1].toLowerCase();
+  const rename = (file, tail, e) => `${base(file.name)}${tail ? `-${tail}` : ""}.${e || ext(file.name)}`;
+  const many = (n, one, more = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : more}`;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  /* ---- Pictures ---- */
+  const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+  const canvas = (w, h) => {
+    w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+    if (w * h > 260e6 || w > 16384 || h > 16384) throw new Error(`${w} by ${h} pixels is more than a browser can draw. Try a smaller size.`);
+    return Object.assign(document.createElement("canvas"), { width: w, height: h });
+  };
+  const pen = (c) => { const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high"; return x; };
+  const picture = (blob) => new Promise((ok, no) => {
+    const url = URL.createObjectURL(blob);
+    const i = new Image();
+    i.onload = async () => {
+      // An SVG with no size of its own still needs one to be drawn.
+      if (!i.naturalWidth) { i.width = 1024; i.height = 1024; }
+      i.w = i.naturalWidth || 1024; i.h = i.naturalHeight || 1024;
+      ok(i);
+    };
+    i.onerror = () => { URL.revokeObjectURL(url); no(new Error(`Your browser can’t open ${blob.name || "this picture"}. ${/hei[cf]/i.test(blob.name || "") ? "iPhone HEIC photos only open in Safari. Send it to yourself as a JPG." : "It may be damaged, or not a picture at all."}`)); };
+    i.src = url;
+  });
+  const draw = (src, w = src.w || src.width, h = src.h || src.height) => { const c = canvas(w, h); pen(c).drawImage(src, 0, 0, c.width, c.height); return c; };
+  const blob = (c, type = "image/png", q) => new Promise((ok, no) => c.toBlob((b) => (!b ? no(new Error("The browser ran out of room making that picture. Try a smaller size.")) : b.type !== type ? no(new Error(`This browser can’t save ${type.split("/")[1].toUpperCase()} pictures. Pick another format.`)) : ok(b)), type, q));
+  const flat = (c, colour = "#fff") => { const o = canvas(c.width, c.height); const x = pen(o); x.fillStyle = colour; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0); return o; };
+  // Save in the format it came in, or PNG when a browser can't write that one.
+  const save = async (c, name, type, q = 0.92) => {
+    let e = type || ({ jpeg: "jpg", jpg: "jpg", webp: "webp" }[ext(name)] || "png");
+    const b = await blob(e === "jpg" ? flat(c) : c, TYPES[e], q);
+    return { name: `${base(name)}.${e}`, blob: b };
+  };
+
+  /* ---- PDFs ---- */
+  const bytes = async (f) => new Uint8Array(await f.arrayBuffer());
+  const pdfTrouble = (e, f) => {
+    if (/password|encrypt/i.test(`${e.name} ${e.message}`)) return new Error(`${f.name} is locked with a password. Open it in PDF Locker first and take the password off.`);
+    return new Error(`${f.name} doesn’t open as a PDF. It may be damaged.`);
+  };
+  const pdf = async (f, opts = {}) => {
+    await need("pdf-lib");
+    let d;
+    try { d = await PDFLib.PDFDocument.load(await bytes(f), { updateMetadata: false, ...opts }); d.getPageCount(); } catch (e) { throw opts.raw ? e : pdfTrouble(e, f); }
+    return d;
+  };
+  const newPdf = async () => { await need("pdf-lib"); return PDFLib.PDFDocument.create(); };
+  const savePdf = async (d, name) => ({ name, blob: new Blob([await d.save()], { type: "application/pdf" }) });
+  const pdfView = async (f, password) => {
+    await need("pdfjs");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `${ROOT}workshop/vendor/pdf.worker.min.js`;
+    try {
+      return await pdfjsLib.getDocument({ data: await bytes(f), password, isEvalSupported: false, cMapUrl: `${ROOT}workshop/vendor/cmaps/`, cMapPacked: true, verbosity: 0 }).promise;
+    } catch (e) { throw password !== undefined ? e : pdfTrouble(e, f); }
+  };
+  const pageShot = async (doc, n, scale = 1, maxSide) => {
+    const page = await doc.getPage(n);
+    let v = page.getViewport({ scale });
+    if (maxSide) v = page.getViewport({ scale: scale * Math.min(1, maxSide / Math.max(v.width, v.height)) });
+    const c = canvas(v.width, v.height);
+    const x = pen(c);
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: x, viewport: v, intent: "print" }).promise;
+    return c;
+  };
+  // "1-3, 7, last" becomes [0, 1, 2, 6, 9]
+  const pages = (text, count) => {
+    const out = [];
+    for (const bit of String(text).toLowerCase().replace(/last|end/g, count).split(/[,;\s]+(?![-–])/).filter(Boolean)) {
+      const m = bit.match(/^(\d+)(?:[-–](\d+)?)?$/);
+      if (!m) throw new Error(`“${bit}” isn’t a page. Write pages like 1-3, 7, last.`);
+      const a = +m[1]; const b = m[2] ? +m[2] : /[-–]/.test(bit) ? count : a;
+      if (a < 1 || b < 1 || a > count || b > count) throw new Error(`This PDF has ${many(count, "page")}, so “${bit}” isn’t in it.`);
+      for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) out.push(i - 1);
+    }
+    return out;
+  };
+
+  /* ---- Writing on PDFs ---- */
+  // Pages can be turned or cropped. This gives a page's size as you see it, and turns "as you see it" points into real ones.
+  const upright = (page) => {
+    const a = ((page.getRotation().angle % 360) + 360) % 360; const b = page.getCropBox(); const { width: W, height: H } = b; const odd = a % 180 === 90;
+    const at = (x, y) => { const [p, q] = a === 90 ? [W - y, x] : a === 180 ? [W - x, H - y] : a === 270 ? [y, H - x] : [x, y]; return { x: p + b.x, y: q + b.y }; };
+    return { w: odd ? H : W, h: odd ? W : H, at, turn: a };
+  };
+  const ink = (h) => PDFLib.rgb(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
+  // Writes real text where the built-in PDF letters allow it. Other alphabets and emoji are drawn as sharp pictures instead.
+  const typist = (doc) => {
+    const names = { sans: ["Helvetica", "HelveticaBold", "HelveticaOblique", "HelveticaBoldOblique"], serif: ["TimesRoman", "TimesRomanBold", "TimesRomanItalic", "TimesRomanBoldItalic"], mono: ["Courier", "CourierBold", "CourierOblique", "CourierBoldOblique"] };
+    const css = { sans: "Arial, sans-serif", serif: "'Times New Roman', serif", mono: "'Courier New', monospace" }; const got = {}; const pics = new Map(); const probe = pen(canvas(1, 1)); let drawn = 0;
+    const face = (o) => got[names[o.font || "sans"][(o.bold ? 1 : 0) + (o.italic ? 2 : 0)]];
+    const look = (o, s) => `${o.italic ? "italic " : ""}${o.bold ? 700 : 400} ${s}px ${css[o.font || "sans"]}`;
+    const plain = (t, o) => { try { face(o).encodeText(t); return true; } catch { return false; } };
+    return {
+      async ready() { for (const l of Object.values(names)) for (const n of l) got[n] = await doc.embedFont(PDFLib.StandardFonts[n]); return this; },
+      get drawn() { return drawn; },
+      width(t, o) { if (plain(t, o)) return face(o).widthOfTextAtSize(t, o.size); probe.font = look(o, 100); return (probe.measureText(t).width * o.size) / 100; },
+      // x and y are the start of the line, as you see the page, measured from its bottom left corner.
+      async line(page, t, o) {
+        if (!t) return; const u = upright(page); const { x, y } = u.at(o.x, o.y); const rotate = PDFLib.degrees(u.turn + (o.angle || 0)); const opacity = o.opacity ?? 1;
+        if (plain(t, o)) return page.drawText(t, { x, y, size: o.size, font: face(o), color: ink(o.colour || "#0e1626"), rotate, opacity });
+        drawn++; const s = Math.min(o.size * 5, 400); const k = o.size / s; const id = [t, look(o, s), o.colour].join("|"); probe.font = look(o, s); const w = probe.measureText(t).width; const low = s * 0.32;
+        if (!pics.has(id)) { const c = canvas(w + 4, s * 1.4); const p = pen(c); p.font = look(o, s); p.fillStyle = o.colour || "#0e1626"; p.textBaseline = "alphabetic"; p.fillText(t, 2, s * 1.08); pics.set(id, await doc.embedPng(await bytes(await blob(c)))); }
+        const a = ((u.turn + (o.angle || 0)) * Math.PI) / 180; page.drawImage(pics.get(id), { x: x + Math.sin(a) * low * k, y: y - Math.cos(a) * low * k, width: (w + 4) * k, height: s * 1.4 * k, rotate, opacity });
+      },
+      wrap(t, max, o) {
+        const out = [];
+        for (const para of t.split("\n")) {
+          let line = "";
+          for (let w of para.split(" ")) {
+            const next = line ? `${line} ${w}` : w; if (this.width(next, o) <= max) { line = next; continue; }
+            if (line) out.push(line);
+            while (this.width(w, o) > max && w.length > 1) { let n = w.length - 1; while (n > 1 && this.width(w.slice(0, n), o) > max) n--; out.push(w.slice(0, n)); w = w.slice(n); }
+            line = w;
+          }
+          out.push(line);
+        }
+        return out;
+      },
+    };
+  };
+  // A picture file, ready to draw on a PDF page.
+  const embed = async (doc, f) => {
+    const u = await bytes(f); const tag = String.fromCharCode(...u.subarray(0, 400)); const i = await picture(f);
+    if (u[0] === 0xff && u[1] === 0xd8 && !tag.includes("Exif") && !tag.includes("Adobe")) { try { return await doc.embedJpg(u); } catch { /* an odd JPG: redraw it below */ } }
+    const c = draw(i); const jpg = u[0] === 0xff && u[1] === 0xd8;
+    return jpg ? doc.embedJpg(await bytes(await blob(c, "image/jpeg", 0.93))) : doc.embedPng(await bytes(await blob(c)));
+  };
+  // Back and next buttons for a PDF. show(n) draws page n.
+  const pager = (count, show) => {
+    let n = 1; const text = el("span", { role: "status" }); const go = (to) => { n = clamp(to, 1, count); text.textContent = `Page ${n} of ${count}`; a.disabled = n === 1; b.disabled = n === count; show(n); };
+    const a = el("button", { class: "btn btn-quiet", type: "button", onclick: () => go(n - 1) }, "Back"); const b = el("button", { class: "btn btn-quiet", type: "button", onclick: () => go(n + 1) }, "Next");
+    const node = el("div", { class: "edit-bar" }, count > 1 ? [a, text, b] : []); return { node, go, get n() { return n; } };
+  };
+
+  /* ---- Cards you can put in order, by dragging or with the arrows ---- */
+  const cards = (list, { face, label, acts = () => [], onchange = () => {}, noun = "page" }) => {
+    const node = el("ul", { class: "pages" }); let from = -1;
+    const shift = (a, b, focus) => { if (b < 0 || b >= list.length || a === b) return; const [x] = list.splice(a, 1); list.splice(b, 0, x); paint(); onchange(list); if (focus) node.children[b]?.querySelector(focus)?.focus(); };
+    const paint = () => node.replaceChildren(...list.map((x, i) => {
+      const li = el("li", { class: "page", draggable: "true" }, face(x, i), el("span", { class: "page-n" }, label(x, i)), el("div", { class: "page-acts" },
+        el("button", { type: "button", class: "go-l", "aria-label": `Move ${noun} ${i + 1} back`, disabled: i === 0, onclick: () => shift(i, i - 1, ".go-l") }, "←"), acts(x, i, paint), el("button", { type: "button", class: "go-r", "aria-label": `Move ${noun} ${i + 1} on`, disabled: i === list.length - 1, onclick: () => shift(i, i + 1, ".go-r") }, "→")));
+      li.addEventListener("dragstart", (e) => { from = i; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); li.classList.add("held"); }); li.addEventListener("dragend", () => { from = -1; li.classList.remove("held"); });
+      li.addEventListener("dragover", (e) => { if (from >= 0) { e.preventDefault(); li.classList.add("over"); } }); li.addEventListener("dragleave", () => li.classList.remove("over")); li.addEventListener("drop", (e) => { if (from >= 0) { e.preventDefault(); e.stopPropagation(); shift(from, i); } });
+      return li;
+    }));
+    paint(); return { node, paint, list };
+  };
+  // The same, for a pile of files. Changing the order runs the tool again.
+  const faces = new WeakMap();
+  const order = (files, job) => {
+    if (files.length < 2) return "";
+    const face = (f) => { if (!faces.has(f)) { const c = /^image\//.test(f.type) ? el("img", { src: URL.createObjectURL(f), alt: "" }) : el("span", { class: "sheet" }, ext(f.name)); faces.set(f, c); } return faces.get(f); };
+    return el("details", { class: "order", open: true }, el("summary", {}, "Change the order"), cards(files, { face, label: (f) => (f.name.length > 22 ? `${f.name.slice(0, 12)}…${f.name.slice(-8)}` : f.name), noun: "file", onchange: () => job.rerun(), acts: (f, i) => el("button", { type: "button", "aria-label": `Take out ${f.name}`, onclick: () => { files.splice(i, 1); job.rerun(); } }, "×") }).node);
+  };
+
+  /* ---- Sound and video ---- */
+  const audio = async (f) => {
+    const raw = await f.arrayBuffer();
+    try { return await new OfflineAudioContext(2, 1, 48000).decodeAudioData(raw); } catch { throw new Error(`There’s no sound your browser can read in ${f.name}.`); }
+  };
+  const sound = (channels, length, rate) => new AudioBuffer({ numberOfChannels: channels, length: Math.max(1, Math.round(length)), sampleRate: rate });
+  const wav = (b) => {
+    const ch = b.numberOfChannels; const n = b.length; const v = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const put = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    put(0, "RIFF"); v.setUint32(4, 36 + n * ch * 2, true); put(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+    v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); put(36, "data"); v.setUint32(40, n * ch * 2, true);
+    const data = Array.from({ length: ch }, (_, c) => b.getChannelData(c));
+    for (let i = 0, at = 44; i < n; i++) for (let c = 0; c < ch; c++, at += 2) { const s = clamp(data[c][i], -1, 1); v.setInt16(at, s < 0 ? s * 32768 : s * 32767, true); }
+    return new Blob([v], { type: "audio/wav" });
+  };
+  const resample = async (b, rate, channels = Math.min(2, b.numberOfChannels)) => {
+    if (b.sampleRate === rate && b.numberOfChannels === channels) return b;
+    const o = new OfflineAudioContext(channels, Math.max(1, Math.ceil(b.duration * rate)), rate);
+    const s = o.createBufferSource(); s.buffer = b; s.connect(o.destination); s.start();
+    return o.startRendering();
+  };
+  const canAac = async () => { try { return (await AudioEncoder.isConfigSupported({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 })).supported; } catch { return false; } };
+  const encodeSound = async (b, muxer, bitrate, job) => {
+    let bad;
+    const enc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => { bad = e; } });
+    enc.configure({ codec: "mp4a.40.2", sampleRate: b.sampleRate, numberOfChannels: b.numberOfChannels, bitrate });
+    const step = 4096; const ch = b.numberOfChannels;
+    for (let i = 0; i < b.length; i += step) {
+      if (bad) throw bad;
+      const n = Math.min(step, b.length - i); const d = new Float32Array(n * ch);
+      for (let c = 0; c < ch; c++) d.set(b.getChannelData(c).subarray(i, i + n), c * n);
+      const a = new AudioData({ format: "f32-planar", sampleRate: b.sampleRate, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round((i / b.sampleRate) * 1e6), data: d });
+      enc.encode(a); a.close();
+      if (enc.encodeQueueSize > 40) { await pause(1); job?.check(); }
+    }
+    await enc.flush(); enc.close();
+    if (bad) throw bad;
+  };
+  const m4a = async (b, bitrate = 160000, job) => {
+    if (!(await canAac())) throw new Error("This browser can’t make M4A files. Pick WAV, or use Chrome or Edge.");
+    await need("mp4");
+    b = await resample(b, 48000);
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    const mux = new Mp4Muxer.Muxer({ target, fastStart: "in-memory", audio: { codec: "aac", sampleRate: 48000, numberOfChannels: b.numberOfChannels } });
+    await encodeSound(b, mux, bitrate, job);
+    mux.finalize();
+    return new Blob([target.buffer], { type: "audio/mp4" });
+  };
+  const saveSound = async (b, name, format, job) => (format === "m4a" ? { name: `${base(name)}.m4a`, blob: await m4a(b, 160000, job) } : { name: `${base(name)}.wav`, blob: wav(b) });
+  const video = (f) => new Promise((ok, no) => {
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.onloadeddata = async () => {
+      if (!v.videoWidth) return no(new Error(`${f.name} has no picture your browser can read.`));
+      // Recordings made in a browser don't know their own length until you ask for the end.
+      if (!isFinite(v.duration)) { v.currentTime = 1e7; await new Promise((r) => { v.ondurationchange = () => isFinite(v.duration) && r(); setTimeout(r, 4000); }); v.currentTime = 0; }
+      ok(v);
+    };
+    v.onerror = () => no(new Error(`Your browser can’t play ${f.name}. MP4 and WebM usually work.`));
+    v.src = URL.createObjectURL(f);
+  });
+  const seek = (v, t) => new Promise((ok) => {
+    const to = clamp(t, 0, Math.max(0, v.duration - 0.001));
+    if (Math.abs(v.currentTime - to) < 1e-4 && v.readyState >= 2) return ok();
+    const done = () => { clearTimeout(late); v.removeEventListener("seeked", done); ok(); };
+    const late = setTimeout(done, 3000);
+    v.addEventListener("seeked", done); v.currentTime = to;
+  });
+  // Redraw a video frame by frame into a new MP4. paint(ctx, video, w, h) draws one frame.
+  const film = async (v, { w, h, from = 0, to = v.duration, speed = 1, fps = 30, bitrate, paint, sound: track, job }) => {
+    if (!window.VideoEncoder) throw new Error("This browser can’t make videos yet. Use a recent Chrome, Edge or Safari.");
+    await need("mp4");
+    w = Math.max(2, Math.round(w / 2) * 2); h = Math.max(2, Math.round(h / 2) * 2);
+    bitrate ||= clamp(w * h * fps * 0.1, 3e5, 2e7);
+    let config;
+    for (const codec of ["avc1.640033", "avc1.64002a", "avc1.4d0033", "avc1.42001f"]) {
+      const c = { codec, width: w, height: h, bitrate: Math.round(bitrate), framerate: fps };
+      if ((await VideoEncoder.isConfigSupported(c).catch(() => ({}))).supported) { config = c; break; }
+    }
+    if (!config) throw new Error(`Your browser can’t make an MP4 at ${w} by ${h}. Try a smaller size.`);
+    if (track && !(await canAac())) throw new Error("This browser can’t add sound to an MP4. Switch the sound off, or use Chrome or Edge.");
+    if (track) track = await resample(track, 48000);
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    const mux = new Mp4Muxer.Muxer({ target, fastStart: "in-memory", video: { codec: "avc", width: w, height: h, frameRate: fps }, ...(track && { audio: { codec: "aac", sampleRate: 48000, numberOfChannels: track.numberOfChannels } }) });
+    let bad;
+    const enc = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: (e) => { bad = e; } });
+    enc.configure(config);
+    const c = canvas(w, h); const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    const total = Math.max(1, Math.round(((to - from) / speed) * fps));
+    try {
+      for (let i = 0; i < total; i++) {
+        job?.check();
+        if (bad) throw bad;
+        await seek(v, from + ((i + 0.5) / fps) * speed);
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        paint ? paint(x, v, w, h) : x.drawImage(v, 0, 0, w, h);
+        const frame = new VideoFrame(c, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+        enc.encode(frame, { keyFrame: i % (fps * 2) === 0 }); frame.close();
+        while (enc.encodeQueueSize > 8) await pause(2);
+        job?.progress((i + 1) / total * 0.95, `Frame ${i + 1} of ${total}`);
+      }
+      await enc.flush();
+    } finally { if (enc.state !== "closed") enc.close(); }
+    if (bad) throw bad;
+    if (track) await encodeSound(track, mux, 128000, job);
+    mux.finalize();
+    return new Blob([target.buffer], { type: "video/mp4" });
+  };
+  const cutSound = (b, from, to) => {
+    const a = Math.round(from * b.sampleRate); const n = Math.max(1, Math.min(b.length, Math.round(to * b.sampleRate)) - a);
+    const o = sound(b.numberOfChannels, n, b.sampleRate);
+    for (let c = 0; c < b.numberOfChannels; c++) o.copyToChannel(b.getChannelData(c).subarray(a, a + n), c);
+    return o;
+  };
+  // Change speed without changing pitch: overlap short slices, lined up where they match best.
+  const stretch = (b, speed) => {
+    if (Math.abs(speed - 1) < 0.005) return b;
+    const sr = b.sampleRate; const win = Math.round(sr * 0.06); const hop = win >> 1; const hunt = Math.round(sr * 0.012);
+    const n = Math.round(b.length / speed); const out = sound(b.numberOfChannels, n, sr); const lead = b.getChannelData(0);
+    const spots = []; let last = 0;
+    for (let at = 0; at < n; at += hop) {
+      let pos = Math.round(at * speed);
+      if (at) {
+        const ideal = last + hop; let best = -Infinity; let pick = pos;
+        for (let d = -hunt; d <= hunt; d += 4) {
+          const p = pos + d; if (p < 0 || p + hop >= b.length || ideal + hop >= b.length) continue;
+          let s = 0; for (let i = 0; i < hop; i += 8) s += lead[p + i] * lead[ideal + i];
+          if (s > best) { best = s; pick = p; }
+        }
+        pos = pick;
+      }
+      spots.push([at, pos]); last = pos;
+    }
+    for (let c = 0; c < b.numberOfChannels; c++) {
+      const src = b.getChannelData(c); const dst = out.getChannelData(c);
+      for (const [at, pos] of spots) for (let i = 0; i < win && at + i < n; i++) {
+        const g = at === 0 && i < hop ? 1 : 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / win);
+        dst[at + i] += (src[pos + i] || 0) * g;
+      }
+    }
+    return out;
+  };
+
+  /* ---- Files ---- */
+  const zip = async (files) => {
+    await need("fflate");
+    const box = {}; const used = new Set();
+    for (const f of files) {
+      let n = f.name; for (let i = 2; used.has(n); i++) n = `${base(f.name)} (${i})${ext(f.name) ? `.${ext(f.name)}` : ""}`;
+      used.add(n); box[n] = [await bytes(f.blob), { level: /\.(jpe?g|png|webp|zip|mp4|m4a|gif|pdf)$/i.test(n) ? 0 : 6 }];
+    }
+    return new Promise((ok, no) => fflate.zip(box, (e, d) => (e ? no(e) : ok(new Blob([d], { type: "application/zip" })))));
+  };
+  const get = (blob, name) => {
+    const a = el("a", { href: URL.createObjectURL(blob), download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  const table = {
+    guess: (t) => { const line = t.split(/\r?\n/, 1)[0]; return [",", "\t", ";", "|"].map((d) => [line.split(d).length, d]).sort((a, b) => b[0] - a[0])[0][1]; },
+    read: (t, d = table.guess(t)) => {
+      const rows = []; let row = []; let cell = ""; let q = false; t = t.replace(/^\uFEFF/, "");
+      for (let i = 0; i < t.length; i++) {
+        const c = t[i];
+        if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+        else if (c === '"' && cell === "") q = true;
+        else if (c === d) { row.push(cell); cell = ""; }
+        else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+        else cell += c;
+      }
+      if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+      return rows.filter((r) => r.length > 1 || r[0] !== "");
+    },
+    write: (rows, d = ",") => rows.map((r) => r.map((c) => { c = c == null ? "" : String(c); return c.includes(d) || /["\r\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c; }).join(d)).join("\r\n"),
+  };
+  const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const random = (n) => { const lim = Math.floor(2 ** 32 / n) * n; const a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; };
+
+  /* ---- Drag boxes on top of a picture. Used by crop, hide, sign and more. ---- */
+  // boxes are {x, y, w, h} from 0 to 1.
+  const boxes = (host, view, { list = [], one = false, fixed = false, ratio = null, look = "ink", onchange = () => {}, content } = {}) => {
+    const wrap = el("div", { class: `boxes look-${look}` }, view);
+    host.append(wrap);
+    let live = null;
+    const min = 0.012;
+    const paint = () => {
+      wrap.querySelectorAll(".box").forEach((b) => b.remove());
+      list.forEach((b, i) => {
+        const e = el("div", { class: "box", tabindex: "0", role: "group", "aria-label": `Box ${i + 1}. Arrow keys move it, Shift and arrows resize it${one ? "" : ", Delete removes it"}.` });
+        const place = () => { e.style.cssText = `left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%`; };
+        place();
+        if (content) e.append(content(b, i));
+        for (const k of ["nw", "ne", "sw", "se"]) e.append(el("i", { class: `grip ${k}`, "data-grip": k }));
+        if (!one) e.append(el("button", { class: "box-x", type: "button", "aria-label": `Remove box ${i + 1}`, onclick: (v) => { v.stopPropagation(); list.splice(i, 1); paint(); onchange(list); } }, "×"));
+        e.addEventListener("keydown", (v) => {
+          const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[v.key];
+          if (d) {
+            v.preventDefault();
+            if (v.shiftKey) { b.w = clamp(b.w + d[0] * 0.01, min, 1 - b.x); b.h = clamp(b.h + d[1] * 0.01, min, 1 - b.y); if (shape()) b.h = clamp(b.w / shape(), min, 1 - b.y); }
+            else { b.x = clamp(b.x + d[0] * 0.01, 0, 1 - b.w); b.y = clamp(b.y + d[1] * 0.01, 0, 1 - b.h); }
+            place(); onchange(list);
+          } else if (!one && (v.key === "Delete" || v.key === "Backspace")) { list.splice(i, 1); paint(); onchange(list); }
+        });
+        wrap.append(e); e.box = b; e.place = place;
+      });
+    };
+    // The ratio is in real pixels, so turn it into a ratio of 0 to 1 sides.
+    const shape = () => (ratio ? ratio / (wrap.offsetWidth / wrap.offsetHeight) : null);
+    const spot = (v) => { const r = wrap.getBoundingClientRect(); return [clamp((v.clientX - r.left) / r.width, 0, 1), clamp((v.clientY - r.top) / r.height, 0, 1)]; };
+    wrap.addEventListener("pointerdown", (v) => {
+      if (v.button || v.target.closest(".box-x")) return;
+      const [x, y] = spot(v); const e = v.target.closest(".box"); const grip = v.target.dataset.grip;
+      if (e && grip) { const b = e.box; live = { b, e, ax: grip.includes("w") ? b.x + b.w : b.x, ay: grip.includes("n") ? b.y + b.h : b.y }; }
+      else if (e) live = { b: e.box, e, dx: x - e.box.x, dy: y - e.box.y, move: true };
+      else if (!one && !fixed) { const b = { x, y, w: 0, h: 0 }; list.push(b); paint(); live = { b, e: wrap.lastElementChild, ax: x, ay: y, fresh: true }; }
+      if (live) { v.preventDefault(); live.e.focus({ preventScroll: true }); wrap.setPointerCapture(v.pointerId); }
+    });
+    wrap.addEventListener("pointermove", (v) => {
+      if (!live) return;
+      const [x, y] = spot(v); const { b } = live;
+      if (live.move) { b.x = clamp(x - live.dx, 0, 1 - b.w); b.y = clamp(y - live.dy, 0, 1 - b.h); }
+      else {
+        let w = Math.abs(x - live.ax); let h = Math.abs(y - live.ay); const left = x < live.ax; const up = y < live.ay; const s = shape();
+        if (s) { h = w / s; const room = up ? live.ay : 1 - live.ay; if (h > room) { h = room; w = h * s; } }
+        w = Math.max(w, live.fresh ? 0 : min); h = Math.max(h, live.fresh ? 0 : min);
+        b.w = w; b.h = h; b.x = clamp(left ? live.ax - w : live.ax, 0, 1 - w); b.y = clamp(up ? live.ay - h : live.ay, 0, 1 - h);
+      }
+      live.e.place(); onchange(list, true);
+    });
+    const drop = () => {
+      if (!live) return;
+      const { b, fresh } = live; live = null;
+      if (fresh && (b.w < min || b.h < min)) { list.splice(list.indexOf(b), 1); paint(); }
+      onchange(list);
+    };
+    wrap.addEventListener("pointerup", drop); wrap.addEventListener("pointercancel", drop);
+    paint();
+    return {
+      wrap, list, paint,
+      ratio(r) {
+        ratio = r; const s = shape(); const b = list[0];
+        if (!s || !b) return;
+        const cx = b.x + b.w / 2; const cy = b.y + b.h / 2; let w = Math.max(b.w, 0.8); let h = w / s; if (h > 0.9) { h = 0.9; w = h * s; }
+        Object.assign(b, { w, h, x: clamp(cx - w / 2, 0, 1 - w), y: clamp(cy - h / 2, 0, 1 - h) }); paint(); onchange(list);
+      },
+    };
+  };
+
+  /* ---- A strip with two handles. Used to trim sound and video. ---- */
+  const strip = (host, { duration, back, onchange = () => {}, onseek = () => {} }) => {
+    const s = { from: 0, to: duration };
+    const wrap = el("div", { class: "strip" }, back);
+    const keep = el("div", { class: "keep" }); const head = el("i", { class: "head" });
+    const grip = (k, label) => el("button", { type: "button", class: `end ${k}`, role: "slider", "aria-label": label, "aria-valuemin": "0", "aria-valuemax": duration.toFixed(1) });
+    const a = grip("from", "Start"); const b = grip("to", "End");
+    wrap.append(keep, head, a, b); host.append(wrap);
+    const gap = Math.min(0.1, duration / 4);
+    const show = () => {
+      keep.style.left = `${(s.from / duration) * 100}%`; keep.style.right = `${100 - (s.to / duration) * 100}%`;
+      a.style.left = keep.style.left; b.style.left = `${(s.to / duration) * 100}%`;
+      a.setAttribute("aria-valuenow", s.from.toFixed(1)); a.setAttribute("aria-valuetext", clock(s.from)); b.setAttribute("aria-valuenow", s.to.toFixed(1)); b.setAttribute("aria-valuetext", clock(s.to));
+    };
+    const set = (k, t) => { s[k] = k === "from" ? clamp(t, 0, s.to - gap) : clamp(t, s.from + gap, duration); show(); onchange(s, k); };
+    let live = null;
+    const time = (v) => { const r = wrap.getBoundingClientRect(); return clamp((v.clientX - r.left) / r.width, 0, 1) * duration; };
+    wrap.addEventListener("pointerdown", (v) => { live = v.target === a ? "from" : v.target === b ? "to" : "head"; wrap.setPointerCapture(v.pointerId); if (live === "head") onseek(time(v)); });
+    wrap.addEventListener("pointermove", (v) => { if (live === "head") onseek(time(v)); else if (live) set(live, time(v)); });
+    wrap.addEventListener("pointerup", () => { live = null; }); wrap.addEventListener("pointercancel", () => { live = null; });
+    for (const [e, k] of [[a, "from"], [b, "to"]]) e.addEventListener("keydown", (v) => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[v.key]; if (d) { v.preventDefault(); set(k, s[k] + d * (v.shiftKey ? 1 : 0.1)); } });
+    show();
+    return { ...s, get from() { return s.from; }, get to() { return s.to; }, set, head: (t) => { head.style.left = `${(t / duration) * 100}%`; } };
+  };
+  const wave = (b, w = 1200, h = 160, colour = "#0e1626") => {
+    const c = canvas(w, h); const x = pen(c); const d = b.getChannelData(0); const step = Math.max(1, Math.floor(d.length / w)); x.fillStyle = colour;
+    let top = 0.05; const peaks = [];
+    for (let i = 0; i < w; i += 4) { let p = 0; for (let j = i * step, e = Math.min(d.length, (i + 4) * step); j < e; j += Math.max(1, step >> 5)) p = Math.max(p, Math.abs(d[j])); peaks.push(p); top = Math.max(top, p); }
+    peaks.forEach((p, i) => { const t = Math.max(2, (p / top) * h * 0.92); x.beginPath(); x.roundRect(i * 4, (h - t) / 2, 2.6, t, 1.3); x.fill(); });
+    return c;
+  };
+  const copy = async (t) => { try { await navigator.clipboard.writeText(t); } catch { const a = el("textarea", { style: "position:fixed;opacity:0" }); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } };
+  // Rows of [name, value]. Click a row to copy its value.
+  const list = (rows) => el("div", { class: "copy-list" }, rows.map(([k, v]) => { const s = el("span", {}, k); let t; return el("button", { type: "button", onclick: async () => { await copy(String(v)); s.textContent = "Copied"; clearTimeout(t); t = setTimeout(() => { s.textContent = k; }, 1300); } }, el("b", {}, String(v)), s); }));
+  window.Kit = { ROOT, copy, list, need, script, el, pause, clamp, size, clock, base, ext, rename, many, esc, TYPES, canvas, pen, picture, draw, blob, flat, save, bytes, pdf, newPdf, savePdf, pdfView, pageShot, pages, audio, sound, wav, resample, saveSound, canAac, video, seek, film, cutSound, stretch, zip, get, table, hex, random, upright, ink, typist, embed, pager, cards, order, boxes, strip, wave };
+})();

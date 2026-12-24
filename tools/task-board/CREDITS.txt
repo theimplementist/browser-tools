@@ -1,0 +1,31 @@
+CREDITS: TASK BOARD
+
+CODE
+
+Written for The Open Sourced.
+It is ours, and LICENSE.txt covers it.
+No outside code libraries are used.
+
+
+FONTS (loaded from the website, not part of a downloaded copy)
+
+Name:     Gabarito
+By:       Naipe Foundry, Leandro Assis, Álvaro Franca and Felipe Casaprima
+          Copyright 2023 The Gabarito Project Authors
+Source:   https://github.com/naipefoundry/gabarito
+Licence:  OFL-1.1, full text in ../../assets/fonts/Gabarito-OFL.txt
+Used for: headings and buttons
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+Name:     Onest
+By:       Dmitri Voloshin and Andrey Kudryavtsev
+          Copyright 2021 The Onest Project Authors
+Source:   https://github.com/simpals/onest
+Licence:  OFL-1.1, full text in ../../assets/fonts/Onest-OFL.txt
+Used for: all other text
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+
+PICTURES
+
+Otto and the logo are ours, and LICENSE.txt covers them.

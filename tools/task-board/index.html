@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Board: a free to-do list and kanban board</title>
+<meta name="description" content="A to-do list and kanban board in one. Free, no account, and your tasks stay on your computer.">
+<meta name="theme-color" content="#bfe0ff">
+<link rel="icon" href="../../assets/logo/mark.svg" type="image/svg+xml">
+<style>
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt, and at the bottom of this file.
+ */
+@font-face { font-family: "Gabarito"; src: url("../../assets/fonts/Gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Onest"; src: url("../../assets/fonts/Onest.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --sky: #bfe0ff; --yellow: #ffcf33; --orange: #ff6b1a; --paper: #f4f9fe; --card: #fdfeff;
+  --ink: #0e1626; --ink-2: #1b2740; --ink-soft: #3d4a61; --on-ink: #f4f9fe; --line: #0e162626; --field-line: #66748c;
+  --font-display: "Gabarito", "Trebuchet MS", sans-serif; --font-body: "Onest", "Segoe UI", sans-serif;
+  --r-panel: clamp(1.5rem, 2.6vw, 2.5rem); --r-inner: 1.125rem; --r-pill: 999px;
+  --shadow: 0 1px 2px #0e162614, 0 14px 34px -12px #0e162640;
+  --gutter: clamp(1.25rem, 3.2vw, 3rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--sky); color: var(--ink); font: 400 1.0625rem/1.5 var(--font-body); }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 800; line-height: 1.05; letter-spacing: -.025em; }
+h1 { font-size: clamp(2.6rem, 6vw, 5rem); }
+h2 { font-size: clamp(2.1rem, 3.6vw, 3.4rem); }
+h3 { font-size: 1.35rem; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+footer :focus-visible { outline-color: var(--yellow); }
+.wrap { width: 100%; max-width: calc(1360px + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 1.35rem; border: 0; border-radius: var(--r-pill); background: var(--ink); color: var(--on-ink); font-family: var(--font-display); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform 140ms ease-out; }
+.btn:active { transform: scale(.97); }
+.quiet { background: var(--card); color: var(--ink); }
+.agent { background: var(--yellow); color: var(--ink); }
+
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.75rem; }
+header img { display: block; width: min(13.8rem, 45vw); height: auto; }
+header a:first-child { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
+
+.top { padding-block: 1rem 2rem; }
+.top p { margin-top: .75rem; font-size: clamp(1.125rem, 1.45vw, 1.35rem); }
+.add { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; padding: .75rem; background: var(--card); border-radius: var(--r-panel); box-shadow: var(--shadow); }
+.field { min-height: 2.875rem; min-width: 0; padding: 0 1rem; border: 2px solid var(--field-line); border-radius: var(--r-pill); background: var(--card); }
+.add #title { flex: 1 1 14rem; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.5rem; }
+.views { display: flex; padding: .25rem; background: var(--card); border-radius: var(--r-pill); }
+.views button { min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: var(--r-pill); background: none; font-family: var(--font-display); font-weight: 700; cursor: pointer; }
+.views button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.tools { display: flex; flex-wrap: wrap; gap: .5rem; }
+#warning { margin-top: 1rem; padding: .75rem 1rem; border-radius: var(--r-inner); background: var(--yellow); font-weight: 600; }
+
+#board { display: grid; gap: 1rem; margin-top: 1.5rem; align-items: start; }
+#board.cols { grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); }
+.column { padding: 1rem; background: var(--paper); border-radius: var(--r-panel); min-width: 0; }
+.column.over { outline: 3px dashed var(--ink); outline-offset: -3px; }
+.column h2 { display: flex; justify-content: space-between; font-size: 1.5rem; padding: .25rem .25rem .75rem; }
+.column ul { display: grid; gap: .6rem; min-height: 3rem; }
+.empty { padding: .75rem .25rem; color: var(--ink-soft); }
+.task { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .5rem; align-items: center; padding: .5rem .6rem; background: var(--card); border-radius: var(--r-inner); box-shadow: var(--shadow); }
+.task[draggable="true"] { cursor: grab; }
+.task.dragging { opacity: .4; }
+.task.landed { animation: land .45s cubic-bezier(.3, 1.7, .5, 1); }
+@keyframes land { from { transform: scale(.9) translateY(-10px); } }
+.tick { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+.tick input { width: 1.4rem; height: 1.4rem; accent-color: var(--ink); cursor: pointer; }
+.name { width: 100%; min-height: 2.75rem; padding: 0 .5rem; border: 2px solid transparent; border-radius: .6rem; background: none; font-weight: 500; text-overflow: ellipsis; }
+.name:hover, .name:focus { border-color: var(--field-line); }
+.done .name { text-decoration: line-through; color: var(--ink-soft); }
+.meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .25rem; }
+.meta input, .meta select, .meta button { min-height: 2.75rem; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); padding: 0 .75rem; font-size: .9375rem; }
+.meta button { min-width: 2.75rem; cursor: pointer; }
+.meta button:disabled { color: var(--field-line); cursor: default; }
+.meta .late { background: var(--orange); border-color: var(--orange); }
+#list-view { max-width: 52rem; }
+
+.toast { position: fixed; z-index: 5; left: 50%; bottom: 1rem; translate: -50% 0; display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw - 2rem); padding: .5rem .5rem .5rem 1.25rem; border-radius: var(--r-pill); background: var(--ink); color: var(--on-ink); box-shadow: var(--shadow); }
+.toast:has(button[hidden]) { padding-block: .9rem; padding-right: 1.25rem; }
+
+.take { margin-top: 3rem; padding-block: 3rem; background: var(--paper); }
+.take .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; }
+.take div { flex: 1 1 22rem; }
+.take p { margin-top: .75rem; max-width: 40rem; }
+.take .tools { margin-top: 1.5rem; }
+.take img { width: min(16rem, 60vw); height: auto; margin-inline: auto; }
+footer { padding-block: 3rem; background: var(--ink); color: var(--on-ink); }
+footer h2 { max-width: 20ch; }
+footer summary { display: flex; align-items: center; min-height: 2.75rem; margin-top: 1rem; cursor: pointer; font-weight: 600; }
+footer pre { white-space: pre-wrap; font: .875rem/1.5 ui-monospace, Consolas, monospace; }
+footer img { display: block; width: 100%; height: auto; margin-top: 2rem; }
+
+@media (prefers-reduced-motion: reduce) { .task.landed { animation: none; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a href="../../index.html"><img src="../../assets/logo/wordmark.svg" alt="The Open Sourced" width="221" height="32"></a>
+    <a class="btn" href="#take">Take the code</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap top">
+    <h1>Task Board</h1>
+    <p>Your to-do list and your board, in one. No account. Your tasks stay on your computer.</p>
+    <noscript><p>This app needs JavaScript. Switch it on and reload the page.</p></noscript>
+
+    <form class="add" id="add">
+      <label class="sr" for="title">New task</label>
+      <input class="field" id="title" placeholder="What needs doing?" maxlength="200" autocomplete="off" required>
+      <label class="sr" for="due">Due date (optional)</label>
+      <input class="field" id="due" type="date">
+      <button class="btn">Add task</button>
+    </form>
+
+    <p id="warning" role="alert" hidden></p>
+
+    <div class="bar">
+      <div class="views" role="group" aria-label="View">
+        <button type="button" data-view="board">Board</button>
+        <button type="button" data-view="list">List</button>
+      </div>
+      <div class="tools">
+        <button class="btn quiet" type="button" id="clear">Clear done</button>
+        <button class="btn quiet" type="button" id="save-file">Save a backup</button>
+        <button class="btn quiet" type="button" id="open-file">Open a backup</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div id="board"></div>
+  </div>
+
+  <section class="take" id="take" aria-labelledby="take-title">
+    <div class="wrap">
+      <div>
+        <h2 id="take-title">Take it with you</h2>
+        <p>You can use it right here in your browser. You can download it as one file and open it on your computer. Or you can give the code to an AI agent, such as Claude Code or Codex, and ask it for an app in your design or ours.</p>
+        <p>Tasks live in this browser only. To move them, save a backup here and open it in your copy.</p>
+        <div class="tools">
+          <button class="btn" type="button" id="download">Download the app</button>
+          <button class="btn agent" type="button" id="copy">Copy for your agent</button>
+        </div>
+      </div>
+      <img src="../../assets/img/otto-wave.webp" alt="" onerror="this.remove()">
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Free to use, change and share. Just don't sell it.</h2>
+    <details>
+      <summary>Licence and credits</summary>
+      <p>Code written for The Open Sourced. No outside code libraries. The fonts on our site are Gabarito and Onest, under the SIL Open Font License.</p>
+      <pre id="licence">"Commons Clause" License Condition v1.0
+
+The Software is provided to you by the Licensor under the License, as defined
+below, subject to the following condition.
+
+Without limiting other conditions in the License, the grant of rights under
+the License will not include, and the License does not grant to you, the right
+to Sell the Software.
+
+For purposes of the foregoing, "Sell" means practicing any or all of the
+rights granted to you under the License to provide to third parties, for a fee
+or other consideration (including without limitation fees for hosting or
+consulting/support services related to the Software), a product or service
+whose value derives, entirely or substantially, from the functionality of the
+Software. Any license notice or attribution required by the License must also
+include this Commons Clause License Condition notice.
+
+Software: The Open Sourced: its website, tools, code, pictures, logo and the
+Otto character. Work by other people, listed in any CREDITS.txt file, is not
+included and keeps its own licence.
+
+License: MIT License, below
+
+Licensor: Vaibhav Singh Chauhan (The Open Sourced)
+
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </details>
+    <img src="../../assets/logo/wordmark-on-dark.svg" alt="" onerror="this.remove()">
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden><span></span><button class="btn agent" type="button">Undo</button></div>
+
+<script>
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt, and above in this file.
+ */
+"use strict";
+// Taken before anything is drawn, so the download holds the app and none of your tasks.
+const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML + "\n";
+
+const KEY = "tos-task-board";
+const COLUMNS = [["todo", "To do"], ["doing", "Doing"], ["done", "Done"]];
+const $ = (s) => document.querySelector(s);
+const board = $("#board");
+
+let tasks = [];
+let view = "board";
+let undoTo = null;
+let toastTimer;
+let dragId = null;
+
+function warn(text) {
+  $("#warning").textContent = text;
+  $("#warning").hidden = !text;
+}
+
+// Keep only what we understand, so a damaged or edited file can't break the page.
+function clean(list) {
+  if (!Array.isArray(list)) throw new Error("not a task list");
+  const seen = new Set();
+  return list.filter((t) => t && typeof t.title === "string" && t.title.trim()).map((t) => {
+    let id = typeof t.id === "string" && !seen.has(t.id) ? t.id : newId();
+    seen.add(id);
+    return {
+      id,
+      title: t.title.trim().slice(0, 200),
+      due: /^\d{4}-\d\d-\d\d$/.test(t.due) ? t.due : "",
+      column: COLUMNS.some((c) => c[0] === t.column) ? t.column : "todo",
+    };
+  });
+}
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      tasks = clean(data.tasks);
+      view = data.view === "list" ? "list" : "board";
+    }
+  } catch (e) {
+    // Never write over something we could not read.
+    try { if (raw) localStorage.setItem(KEY + "-unreadable", raw); } catch (_) {}
+    warn(raw ? "Your saved tasks could not be read. A copy was kept in this browser." : "This browser is blocking storage. Save a backup before you close the tab.");
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ tasks, view }));
+  } catch (e) {
+    warn("Your changes are not being saved in this browser. Save a backup before you close the tab.");
+  }
+}
+
+function today() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function el(tag, props, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
+}
+
+function card(t, group) {
+  const i = group.indexOf(t);
+  const done = t.column === "done";
+
+  const tick = el("input", { type: "checkbox", checked: done, ariaLabel: "Done: " + t.title });
+  tick.dataset.part = "tick";
+  tick.onchange = () => move(t.id, tick.checked ? "done" : "todo");
+
+  const name = el("input", { className: "name", value: t.title, maxLength: 200, ariaLabel: "Task name", title: t.title });
+  name.dataset.part = "name";
+  name.onchange = () => {
+    const value = name.value.trim();
+    if (value) t.title = value;
+    save();
+    render();
+  };
+  name.onkeydown = (e) => { if (e.key === "Enter") name.blur(); };
+
+  const due = el("input", { type: "date", value: t.due, ariaLabel: "Due date" });
+  due.dataset.part = "due";
+  if (t.due && !done && t.due < today()) { due.className = "late"; due.title = "Overdue"; due.ariaLabel = "Due date, overdue"; }
+  due.onchange = () => { t.due = due.value; save(); render(); };
+
+  const where = el("select", { ariaLabel: "Move to" }, ...COLUMNS.map(([v, label]) => el("option", { value: v, textContent: label })));
+  where.value = t.column;
+  where.dataset.part = "where";
+  where.onchange = () => move(t.id, where.value);
+
+  const button = (part, text, label, disabled, act) => {
+    const b = el("button", { type: "button", textContent: text, ariaLabel: label, title: label, disabled, onclick: act });
+    b.dataset.part = part;
+    return b;
+  };
+
+  const li = el("li", { className: "task" + (done ? " done" : ""), draggable: true },
+    el("label", { className: "tick" }, tick), name,
+    el("div", { className: "meta" }, due, where,
+      button("up", "↑", "Move up", i === 0, () => move(t.id, t.column, group[i - 1].id)),
+      button("down", "↓", "Move down", i === group.length - 1, () => move(t.id, t.column, group[i + 2]?.id)),
+      button("delete", "Delete", "Delete " + t.title, false, () => remove(t.id))));
+  li.dataset.id = t.id;
+
+  // Dragging is off while typing, so text can still be selected with the mouse.
+  li.addEventListener("focusin", () => { li.draggable = document.activeElement.tagName !== "INPUT"; });
+  li.addEventListener("focusout", () => { li.draggable = true; });
+  li.ondragstart = (e) => {
+    dragId = t.id;
+    e.dataTransfer.setData("text/plain", t.title);
+    e.dataTransfer.effectAllowed = "move";
+    li.classList.add("dragging");
+  };
+  li.ondragend = () => { dragId = null; render(); };
+  return li;
+}
+
+function render(landed) {
+  const held = document.activeElement.closest?.(".task");
+  const focus = held && [held.dataset.id, document.activeElement.dataset.part];
+
+  document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === view));
+  board.className = view === "board" ? "cols" : "";
+
+  // The list view shows everything that is left, then what is done.
+  const groups = view === "board"
+    ? COLUMNS.map(([id, label]) => ({ id, label, items: tasks.filter((t) => t.column === id) }))
+    : [
+        { id: "todo", label: "To do", items: tasks.filter((t) => t.column !== "done") },
+        { id: "done", label: "Done", items: tasks.filter((t) => t.column === "done") },
+      ];
+
+  board.replaceChildren(...groups.map((g) => {
+    const list = el("ul", {}, ...g.items.map((t) => card(t, g.items)));
+    const section = el("section", { className: "column" },
+      el("h2", {}, el("span", { textContent: g.label }), el("span", { textContent: g.items.length })), list);
+    if (!g.items.length) section.append(el("p", { className: "empty", textContent: g.id === "done" ? "Nothing finished yet." : g.id === "doing" ? "Drag a task here when you start it." : "Nothing to do. Add a task above." }));
+    if (view === "list") section.style.maxWidth = "52rem";
+
+    section.ondragover = (e) => { if (dragId) { e.preventDefault(); section.classList.add("over"); } };
+    section.ondragleave = (e) => { if (!section.contains(e.relatedTarget)) section.classList.remove("over"); };
+    section.ondrop = (e) => {
+      if (!dragId) return;
+      e.preventDefault();
+      // Drop above the first task whose middle is below the pointer.
+      const next = [...list.children].find((li) => li.dataset.id !== dragId && e.clientY < li.getBoundingClientRect().top + li.offsetHeight / 2);
+      const moving = tasks.find((t) => t.id === dragId);
+      // In the list view, "To do" also holds tasks you are doing. Don't change that.
+      const column = view === "list" && g.id === "todo" && moving.column !== "done" ? moving.column : g.id;
+      move(dragId, column, next?.dataset.id);
+    };
+    return section;
+  }));
+
+  if (landed) board.querySelector(`[data-id="${CSS.escape(landed)}"]`)?.classList.add("landed");
+  if (focus) {
+    const li = board.querySelector(`[data-id="${CSS.escape(focus[0])}"]`);
+    let target = li?.querySelector(`[data-part="${focus[1]}"]`);
+    if (target?.disabled) target = li.querySelector('[data-part="where"]');
+    target?.focus();
+  }
+  $("#clear").hidden = !tasks.some((t) => t.column === "done");
+}
+
+// Put a task in a column, above beforeId. Without beforeId it goes to the end.
+function move(id, column, beforeId) {
+  const from = tasks.findIndex((t) => t.id === id);
+  if (from < 0 || id === beforeId) return;
+  const [task] = tasks.splice(from, 1);
+  task.column = column;
+  const to = tasks.findIndex((t) => t.id === beforeId);
+  tasks.splice(to < 0 ? tasks.length : to, 0, task);
+  dragId = null;
+  save();
+  render(id);
+}
+
+function toast(text, before) {
+  undoTo = before || null;
+  const box = $("#toast");
+  box.querySelector("span").textContent = text;
+  box.querySelector("button").hidden = !before;
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, 8000);
+}
+
+function snapshot() {
+  return tasks.map((t) => ({ ...t }));
+}
+
+function remove(id) {
+  const before = snapshot();
+  tasks = tasks.filter((t) => t.id !== id);
+  save();
+  render();
+  toast("Task deleted.", before);
+}
+
+function download(name, text, type) {
+  const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+$("#toast button").onclick = () => {
+  if (!undoTo) return;
+  tasks = undoTo;
+  save();
+  render();
+  toast("Undone.");
+};
+
+$("#add").onsubmit = (e) => {
+  e.preventDefault();
+  const title = $("#title").value.trim();
+  if (!title) return;
+  const task = { id: newId(), title, due: $("#due").value, column: "todo" };
+  tasks.push(task);
+  e.target.reset();
+  save();
+  render(task.id);
+  $("#title").focus();
+};
+
+document.querySelectorAll("[data-view]").forEach((b) => {
+  b.onclick = () => { view = b.dataset.view; save(); render(); };
+});
+
+$("#clear").onclick = () => {
+  const before = snapshot();
+  tasks = tasks.filter((t) => t.column !== "done");
+  save();
+  render();
+  toast("Done tasks cleared.", before);
+};
+
+$("#save-file").onclick = () => download(`tasks-${today()}.json`, JSON.stringify({ tasks }, null, 2), "application/json");
+$("#open-file").onclick = () => $("#file").click();
+$("#file").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const next = clean(JSON.parse(await file.text()).tasks);
+    const before = snapshot();
+    tasks = next;
+    save();
+    render();
+    toast(`Backup opened: ${next.length} ${next.length === 1 ? "task" : "tasks"}.`, before);
+  } catch (err) {
+    toast("That file is not a task board backup. Nothing changed.");
+  }
+};
+
+$("#download").onclick = () => download("task-board.html", SOURCE, "text/html");
+$("#copy").onclick = async () => {
+  const text = "Turn this task board into an app that runs on my computer. You can keep its design or use mine.\n" +
+    "It is under MIT + Commons Clause: I may use, change and share it, but not sell it. Keep the copyright note and the full licence text, even if you rebrand it.\n\n" + SOURCE;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Copied. Paste it to your agent.");
+  } catch (e) {
+    toast("Your browser blocked copying. Download the app and give your agent the file.");
+  }
+};
+
+// Another tab changed the tasks. Show the same thing here.
+addEventListener("storage", (e) => { if (e.key === KEY) { load(); render(); } });
+
+load();
+render();
+</script>
+</body>
+</html>
