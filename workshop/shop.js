@@ -87,19 +87,21 @@
   /* ---------- What kind of file is it? ---------- */
   const kinds = (f) => {
     const e = Kit.ext(f.name); const t = f.type || ""; const k = [];
-    if (/^image\//.test(t) || /^(jpe?g|png|webp|gif|bmp|svg|avif|ico|hei[cf])$/.test(e)) k.push("image");
+    if (/^(dxf|dwg)$/.test(e)) k.push("drawing"); if (/^(db|db3|sqlite|sqlite3|s3db)$/.test(e)) k.push("database");
+    if ((/^image\//.test(t) && !/dxf|dwg|autocad/.test(t + e)) || /^(jpe?g|png|webp|gif|bmp|svg|avif|ico|hei[cf])$/.test(e)) k.push("image");
     if (t === "application/pdf" || e === "pdf") k.push("pdf");
     if (/^audio\//.test(t) || /^(mp3|wav|m4a|aac|ogg|flac|opus)$/.test(e)) k.push("audio");
     if (/^video\//.test(t) || /^(mp4|webm|mov|m4v|mkv|avi)$/.test(e)) k.push("video");
     if (/^(csv|tsv)$/.test(e) || t === "text/csv") k.push("csv", "text");
     if (e === "json" || t === "application/json") k.push("json", "text");
     if (/^text\//.test(t) || /^(txt|md|markdown|html?|css|js|ts|jsx|tsx|xml|svg|sql|py|log|ya?ml|ini|srt|vtt|rtf)$/.test(e)) k.push("text");
+    if (/^(docx|pptx)$/.test(e)) k.push("office");
     k.push("file");
     return [...new Set(k)];
   };
   const eats = (t, f) => { const k = kinds(f); return t.takes.some((x) => k.includes(x)); };
-  const nouns = { image: ["a picture", "pictures"], pdf: ["a PDF", "PDFs"], audio: ["a sound", "sounds"], video: ["a video", "videos"], csv: ["a table", "tables"], json: ["some JSON", "JSON files"], text: ["some text", "text files"], file: ["a file", "files"] };
-  const accept = (t) => (t.takes.includes("file") ? "" : t.takes.map((k) => ({ image: "image/*", pdf: ".pdf,application/pdf", audio: "audio/*", video: "video/*", csv: ".csv,.tsv,.txt,text/csv", json: ".json,.txt,application/json", text: "text/*,.md,.json,.csv,.js,.ts,.sql,.svg,.xml,.log,.yml,.yaml,.srt" })[k]).join(","));
+  const nouns = { image: ["a picture", "pictures"], pdf: ["a PDF", "PDFs"], audio: ["a sound", "sounds"], video: ["a video", "videos"], csv: ["a table", "tables"], json: ["some JSON", "JSON files"], text: ["some text", "text files"], drawing: ["a DXF drawing", "DXF drawings"], database: ["a SQLite database", "SQLite databases"], office: ["a Word or PowerPoint file", "Word or PowerPoint files"], file: ["a file", "files"] };
+  const accept = (t) => (t.takes.includes("file") ? "" : t.takes.map((k) => ({ image: "image/*", office: ".docx,.pptx", drawing: ".dxf,.dwg", database: ".db,.sqlite,.sqlite3,.db3", pdf: ".pdf,application/pdf", audio: "audio/*", video: "video/*", csv: ".csv,.tsv,.txt,text/csv", json: ".json,.txt,application/json", text: "text/*,.md,.json,.csv,.js,.ts,.sql,.svg,.xml,.log,.yml,.yaml,.srt" })[k]).join(","));
 
   let held = [];      // files Otto is holding
   let now = null;     // the tool on the bench
@@ -222,17 +224,18 @@
       return { t, as: full && !nameHit ? alias.c : "", score: nameHit ? 3 : full ? 2 + 1 / (alias.extra + 1) : loose ? 1 : 0 };
     }).filter((r) => r.score).sort((a, b) => b.score - a.score);
   };
-  const nice = (slug) => slug.split("-").map((w) => (/^(jpg|png|webp|avif|bmp|gif|ico|pdf|csv|json|css|html|svg|qr|sql|xml|url|vat|roi|emi|uuid|jwt|exif|ascii|tsv|ean|upc|pin|iso|px|rem|toc)$/.test(w) ? w.toUpperCase() : w === "webp" ? "WebP" : w)).join(" ").replace(/color/g, "colour").replace(/grayscale/g, "greyscale");
+  const nice = (slug) => slug.split("-").map((w) => (/^(jpg|png|webp|avif|bmp|gif|ico|pdf|csv|json|css|html|svg|qr|sql|xml|url|vat|roi|emi|uuid|jwt|exif|ascii|tsv|ean|upc|pin|iso|px|bmi|cagr|sip|roas|ctr|cpm|cpc|gcd|lcm|dpi|rem|toc)$/.test(w) ? w.toUpperCase() : w === "webp" ? "WebP" : w)).join(" ").replace(/color/g, "colour").replace(/grayscale/g, "greyscale");
   const finder = $("#finder"); const q = $("#q"); let results = [];
+  const spot = ({ t, as }) => (as && !t.own ? `${t.id}/${as}` : t.id);
   const paintSearch = () => {
     results = search(q.value).slice(0, 40);
-    $("#found").replaceChildren(...(results.length ? results.map(({ t, as }) => el("li", {}, el("a", { href: `#${t.id}`, "data-tool": t.id }, el("img", { src: icon(t), width: "320", height: "320", alt: "", loading: "lazy" }), el("span", {}, el("strong", {}, t.name), as ? `Does ${nice(as)}` : t.line)))) : [el("li", { class: "none" }, "Otto looked everywhere. Try a plainer word, like “smaller” or “PDF”.")]));
+    $("#found").replaceChildren(...(results.length ? results.map(({ t, as }) => el("li", {}, el("a", { href: `#${spot({ t, as })}`, "data-tool": t.id }, el("img", { src: icon(t), width: "320", height: "320", alt: "", loading: "lazy" }), el("span", {}, el("strong", {}, t.name), as ? `Does ${nice(as)}` : t.line)))) : [el("li", { class: "none" }, "Otto looked everywhere. Try a plainer word, like “smaller” or “PDF”.")]));
     $("#found-count").textContent = q.value.trim() ? many(results.length, "tool") : `All ${all.length} tools`;
   };
   const find = () => { if (only) return; q.value = ""; paintSearch(); finder.showModal(); q.focus(); };
   if (!only) {
     q.addEventListener("input", paintSearch);
-    q.addEventListener("keydown", (e) => { if (e.key === "Enter" && results[0]) { e.preventDefault(); finder.close(); go(results[0].t.id); } if (e.key === "ArrowDown") { e.preventDefault(); $("#found a")?.focus(); } });
+    q.addEventListener("keydown", (e) => { if (e.key === "Enter" && results[0]) { e.preventDefault(); finder.close(); go(spot(results[0])); } if (e.key === "ArrowDown") { e.preventDefault(); $("#found a")?.focus(); } });
     $("#found").addEventListener("keydown", (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = $$("#found a"); const i = l.indexOf(document.activeElement) + d; i < 0 ? q.focus() : l[i]?.focus(); });
     finder.addEventListener("click", (e) => { if (e.target === finder) finder.close(); });
   }
@@ -271,8 +274,8 @@
         field = el("div", { class: "chips" }, p.of.map(([v, l]) => { const i = el("input", { type: "radio", name, value: String(v) }); i.checked = v === o[p.id]; i.addEventListener("change", () => set(v)); i.v = v; return el("label", { class: "chip" }, i, el("span", {}, l)); }));
         row = el("fieldset", { class: "opt" }, el("legend", {}, p.label), field); row.paint = () => $$("input", field).forEach((i) => { i.checked = i.v === o[p.id]; });
       } else if (p.type === "select") {
-        const s = el("select", { id }, p.of.map(([v, l]) => { const x = el("option", { value: String(v) }, l); return x; })); s.value = String(o[p.id]);
-        s.addEventListener("change", () => set(p.of[s.selectedIndex][0]));
+        const s = el("select", { id }, (p.of[0]?.[2] ? [...new Set(p.of.map((x) => x[2]))].map((g) => el("optgroup", { label: g }, p.of.filter((x) => x[2] === g).map(([v, l]) => el("option", { value: String(v) }, l)))) : p.of.map(([v, l]) => el("option", { value: String(v) }, l)))); s.value = String(o[p.id]);
+        s.addEventListener("change", () => set(p.of.find((x) => String(x[0]) === s.value)[0]));
         row = el("div", { class: "opt" }, el("label", { for: id }, p.label), s); row.paint = () => { s.value = String(o[p.id]); };
       } else if (p.type === "toggle") {
         const c = el("input", { type: "checkbox", role: "switch", id }); c.checked = !!o[p.id]; c.addEventListener("change", () => set(c.checked));
@@ -309,9 +312,10 @@
     return Promise.all([name].flat().map((n) => window.Samples[n]()));
   };
 
+  // "#calculator/bmi-calculator" opens a tool with one of its jobs already picked.
   const go = (id) => { if (location.hash === `#${id}`) route(); else location.hash = id; };
   const route = async () => {
-    const id = decodeURIComponent(location.hash.slice(1)); const start = document.body.dataset.tool || "";
+    const [id, job] = decodeURIComponent(location.hash.slice(1)).split("/"); const start = document.body.dataset.tool || "";
     const want = byId[id] ? id : id === "home" || id === "shelves" || !start ? "" : start;
     if (finder?.open) finder.close();
     if (!want) {
@@ -323,16 +327,16 @@
       return;
     }
     if (byId[want].own) { location.href = `${ROOT}tools/${want}/index.html`; return; }
-    if (now?.id === want) return;
+    if (now?.id === want && (!job || now.job === job)) return;
     if (now) leave();
-    await put(byId[want]);
+    await put(byId[want], job);
   };
   const leave = () => { session++; now?.quit?.(); now?.edit?.quit?.(); now = null; clearUrls(); };
 
-  const put = async (t) => {
+  const put = async (t, job) => {
     const mine = ++session;
     home.hidden = true; $$(".home-only").forEach((s) => { s.hidden = true; }); bench.hidden = false;
-    now = { id: t.id, t };
+    now = { id: t.id, t, job };
     document.title = `${t.name}: free, in your browser`;
     bench.dataset.room = t.room;
     const recent = [t.id, ...store.read("recent", []).filter((x) => x !== t.id)].slice(0, 6); store.write("recent", recent);
@@ -353,6 +357,7 @@
     // Remember settings, but never anything secret or typed in private.
     const o = {}; const kept = store.read(`set:${t.id}`, {});
     for (const p of s.options || []) if (p.id) { const v = typeof p.value === "function" ? p.value() : p.value; const k = kept[p.id]; o[p.id] = k !== undefined && typeof k === typeof v && p.keep !== false && !["secret", "area", "text", "date", "datetime"].includes(p.type) && (!p.of || p.of.some((x) => x[0] === k)) ? k : v; }
+    if (job && s.jobs && Object.hasOwn(s.jobs, job)) Object.assign(o, s.jobs[job]);
     now.o = o; now.remember = () => { const save = {}; for (const p of s.options || []) if (p.id && p.keep !== false && !["secret", "area", "text", "date", "datetime"].includes(p.type)) save[p.id] = o[p.id]; store.write(`set:${t.id}`, save); };
     if (s.mount) { panel.hidden = true; bench.querySelector(".work").classList.add("solo"); now.quit = s.mount(stage, api(t)); if (now.quit?.feed) now.setFiles = now.quit.feed; return; }
     if (t.live) return live(t, s, o);
@@ -367,7 +372,7 @@
     const { t, s, stage, panel } = now; panel.hidden = true; $(".work", bench).classList.add("solo");
     const what = t.takes.includes("file") ? "any file" : [...t.takes].map((k) => nouns[k][t.many ? 1 : 0]).join(" or ");
     const o = otto(); const drop = el("button", { class: "drop", type: "button", onclick: async () => benchFeed(await pick(accept(t), !!t.many)) }, el("span", { class: "drop-otto" }, o), el("span", { class: "drop-words" }, el("strong", {}, `Drop ${what} here`), el("span", {}, "or click to choose. It stays on your computer.")));
-    stage.replaceChildren(drop, el("div", { class: "drop-more" }, s.sample ? el("button", { class: "link", type: "button", onclick: async (e) => { e.target.disabled = true; try { benchFeed(await samples(s.sample)); } catch (x) { trouble(stage, x); } } }, "No file handy? Use ours") : ""));
+    stage.replaceChildren(drop, el("div", { class: "drop-more" }, s.sample ? el("button", { class: "link", type: "button", onclick: async (e) => { e.target.disabled = true; try { benchFeed(await samples(s.sample)); } catch (x) { trouble(stage, x); } } }, "No file handy? Use ours") : "", s.folder ? el("button", { class: "link", type: "button", onclick: () => { const i = el("input", { type: "file" }); i.webkitdirectory = true; i.onchange = () => { const f = [...i.files].filter((x) => x.size); f.length ? benchFeed(f) : toast("There are no files in that folder, or they’re all empty."); }; i.click(); } }, "Choose a whole folder") : ""));
     const lid = $(".otto-lid", o); move(lid, [{ transform: "translateY(21%) scale(1, .9)" }, { transform: "translateY(-8%)", offset: 0.5 }, { transform: "none" }], { duration: 560, easing: OUT, delay: 200, fill: "backwards" });
   };
   const benchFeed = (files) => {
@@ -602,7 +607,7 @@
   };
   const read = async (path, as = "text") => { const r = await fetch(ROOT + path); if (!r.ok) throw new Error(path); return as === "text" ? r.text() : new Uint8Array(await r.arrayBuffer()); };
   const localCopy = () => { if (location.protocol !== "file:") return false; toast("You already have it. This page is running from a folder on your computer."); return true; };
-  const LIBFILES = { "pdf-lib": ["pdf-lib.min.js", "licenses/pdf-lib.txt", "licenses/culori.txt", "licenses/fflate.txt", "licenses/node-html-better-parser.txt", "licenses/html-entities.txt", "licenses/tslib.txt"], pdfjs: ["pdf.min.js", "pdf.worker.min.js", "licenses/pdfjs.txt"], fflate: ["fflate.js", "licenses/fflate.txt"], mp4: ["mp4-muxer.js", "licenses/mp4-muxer.txt"], gifenc: ["gifenc.js", "licenses/gifenc.txt"], qrcode: ["qrcode.js", "licenses/qrcode-generator.txt"], jsqr: ["jsQR.js", "licenses/jsqr.txt"], marked: ["marked.umd.js", "licenses/marked.txt"], barcode: ["JsBarcode.all.min.js", "licenses/jsbarcode.txt"], upng: ["UPNG.js", "pako.min.js", "licenses/upng.txt", "licenses/pako.txt"] };
+  const LIBFILES = { "pdf-lib": ["pdf-lib.min.js", "licenses/pdf-lib.txt", "licenses/culori.txt", "licenses/fflate.txt", "licenses/node-html-better-parser.txt", "licenses/html-entities.txt", "licenses/tslib.txt"], pdfjs: ["pdf.min.js", "pdf.worker.min.js", "licenses/pdfjs.txt"], fflate: ["fflate.js", "licenses/fflate.txt"], mp4: ["mp4-muxer.js", "licenses/mp4-muxer.txt"], gifenc: ["gifenc.js", "licenses/gifenc.txt"], qrcode: ["qrcode.js", "licenses/qrcode-generator.txt"], jsqr: ["jsQR.js", "licenses/jsqr.txt"], marked: ["marked.umd.js", "licenses/marked.txt"], barcode: ["JsBarcode.all.min.js", "licenses/jsbarcode.txt"], upng: ["UPNG.js", "pako.min.js", "licenses/upng.txt", "licenses/pako.txt"], yaml: ["js-yaml.js", "licenses/js-yaml.txt"], sql: ["sql-wasm-inline.js", "licenses/sql-js.txt"] };
   const pack = async (t, btn) => {
     if (localCopy()) return;
     btn.disabled = true; btn.dataset.was ||= btn.textContent; btn.textContent = "Packing…";
@@ -640,7 +645,8 @@
   press("[data-do=paste]", async () => { try { const t = await navigator.clipboard.readText(); if (t.trim()) feed([textFile(t)]); else toast("Your clipboard is empty. Copy something first."); } catch { toast("Press Ctrl+V, or Cmd+V on a Mac, and Otto will catch it."); } });
   press("[data-do=empty]", empty);
   press("[data-sample]", async (e) => { const b = e.currentTarget; const r = b.getBoundingClientRect(); b.disabled = true; try { feed(await samples(b.dataset.sample), r.left + r.width / 2, r.top); } finally { b.disabled = false; } });
-  press("[data-do=forget]", () => { try { Object.keys(localStorage).filter((k) => k.startsWith("workshop:")).forEach((k) => localStorage.removeItem(k)); } catch { /* nothing stored */ } toast("Forgotten. Your settings and recent tools are gone."); paintRecent(); });
+  const MADE = ["time", "budget", "flow", "board", "play", "links", "launch"]; // work, not settings, so "Forget my settings" leaves it
+  press("[data-do=forget]", () => { try { Object.keys(localStorage).filter((k) => k.startsWith("workshop:") && !MADE.includes(k.slice(9))).forEach((k) => localStorage.removeItem(k)); } catch { /* nothing stored */ } toast("Forgotten. Your settings and recent tools are gone. Anything you made is still here."); paintRecent(); });
   const paintRecent = () => { const box = $("#recent"); if (!box) return; const r = store.read("recent", []).map((x) => byId[x]).filter(Boolean); box.hidden = !r.length; $("ul", box)?.replaceChildren(...r.map((t) => el("li", {}, el("a", { href: `#${t.id}`, "data-tool": t.id }, el("img", { src: icon(t), width: "320", height: "320", alt: "" }), t.name)))); };
 
   /* ---------- Otto watches, and the icons float ---------- */

@@ -13,6 +13,20 @@ OTHER PEOPLE'S CODE
 
 It stays under its own licence. Ours does not cover it.
 
+Name:     PDF.js 3.11.174
+By:       Copyright 2023 Mozilla Foundation
+Source:   https://github.com/mozilla/pdf.js
+Licence:  Apache-2.0, full text in ../../workshop/vendor/licenses/pdfjs.txt
+Used for: showing and reading PDF pages
+Changed:  no
+
+Name:     Adobe CMap files, from PDF.js
+By:       Copyright 1990-2009 Adobe Systems Incorporated
+Source:   https://github.com/mozilla/pdf.js/tree/master/external/bcmaps
+Licence:  BSD-3-Clause, full text in ../../workshop/vendor/cmaps/LICENSE
+Used for: Chinese, Japanese and Korean PDFs
+Changed:  no
+
 Name:     fflate 0.8.4
 By:       Copyright (c) 2026 Arjun Barrett
 Source:   https://github.com/101arrowz/fflate

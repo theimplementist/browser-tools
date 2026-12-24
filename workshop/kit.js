@@ -8,7 +8,7 @@
   const ROOT = document.body.dataset.root || "";
   const LIBS = {
     "pdf-lib": ["pdf-lib.min.js"], pdfjs: ["pdf.min.js"], fflate: ["fflate.js"], mp4: ["mp4-muxer.js"], gifenc: ["gifenc.js"],
-    qrcode: ["qrcode.js"], jsqr: ["jsQR.js"], marked: ["marked.umd.js"], barcode: ["JsBarcode.all.min.js"], upng: ["pako.min.js", "UPNG.js"],
+    qrcode: ["qrcode.js"], jsqr: ["jsQR.js"], marked: ["marked.umd.js"], barcode: ["JsBarcode.all.min.js"], upng: ["pako.min.js", "UPNG.js"], yaml: ["js-yaml.js"], sql: ["sql-wasm-inline.js"],
   };
   const loaded = {};
   const script = (src) => (loaded[src] ||= new Promise((ok, no) => {
@@ -373,6 +373,22 @@
   const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   const random = (n) => { const lim = Math.floor(2 ** 32 / n) * n; const a = new Uint32Array(1); do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; };
 
+  // Turns a web page into Markdown. Nothing in the page runs, because it is only read, never shown.
+  const toMd = (html) => {
+    const d = typeof html === "string" ? new DOMParser().parseFromString(html, "text/html") : html; d.querySelectorAll("script, style, noscript, template, head, iframe, svg, button, select, textarea").forEach((e) => e.remove());
+    const safe = (t) => t.replace(/([\\`*_[\]])/g, "\\$1").replace(/<(?=[a-z/!])/gi, "\\<"); const wrapIn = (t, m) => t.replace(/^(\s*)([\s\S]*?)(\s*)$/, (_, a, b, c) => (b ? `${a}${m}${b}${m}${c}` : a + c)); const squash = (t) => t.replace(/[ \t\r\n]+/g, " "); const BLOCK = /^(P|DIV|SECTION|ARTICLE|MAIN|HEADER|FOOTER|NAV|ASIDE|H[1-6]|UL|OL|DL|DT|DD|PRE|BLOCKQUOTE|TABLE|HR|FIGURE|FIGCAPTION|FORM|ADDRESS|DETAILS|SUMMARY|FIELDSET)$/;
+    const line = (n) => [...n.childNodes].map((c) => { if (c.nodeType === 3) return safe(squash(c.data)); if (c.nodeType !== 1) return ""; const t = c.tagName; if (t === "BR") return "  \n"; if (/^(STRONG|B)$/.test(t)) return wrapIn(line(c), "**"); if (/^(EM|I)$/.test(t)) return wrapIn(line(c), "*"); if (/^(DEL|S|STRIKE)$/.test(t)) return wrapIn(line(c), "~~"); if (/^(CODE|KBD|SAMP|TT)$/.test(t)) { const s = squash(c.textContent); if (!s.trim()) return s; const f = "`".repeat(Math.max(0, ...(s.match(/`+/g) || []).map((x) => x.length)) + 1); return f.length > 1 ? `${f} ${s} ${f}` : f + s + f; } if (t === "A") { const s = line(c); const h = c.getAttribute("href"); return h && s.trim() && !/^\s*(javascript|vbscript|data):/i.test(h) ? wrapIn(s, "").replace(/\S[\s\S]*\S|\S/, (x) => `[${x}](${/[\s()]/.test(h) ? `<${h}>` : h})`) : s; } if (t === "IMG") { const h = c.getAttribute("src"); return h ? `![${safe(c.alt || "")}](${/[\s()]/.test(h) ? `<${h}>` : h})` : ""; } if (t === "INPUT") return c.type === "checkbox" ? (c.checked || c.hasAttribute("checked") ? "[x] " : "[ ] ") : ""; return line(c); }).join("");
+    const guard = (t) => t.replace(/^(\s*)(#{1,6}\s|[-+]\s|>)/gm, "$1\\$2").replace(/^(\s*\d+)([.)]\s)/gm, "$1\\$2"); const tidy = (t) => t.replace(/ *\n */g, (x) => (/ {2}\n/.test(x) ? "  \n" : "\n")).replace(/ {2,}(?!\n| )/g, " ").trim().replace(/( {2}\n)+$/, "");
+    const cell = (c) => tidy(line(c)).replace(/\s*\n/g, " ").replace(/\|/g, "\\|");
+    const block = (n) => { const out = []; let run = []; const flush = () => { if (run.length) { const box = document.implementation.createHTMLDocument("").createElement("div"); box.append(...run.map((x) => x.cloneNode(true))); const t = tidy(line(box)); if (t) out.push(guard(t)); run = []; } };
+      for (const c of n.childNodes) { if (c.nodeType !== 1 && c.nodeType !== 3) continue; if (c.nodeType === 3 || !(BLOCK.test(c.tagName) || c.querySelector("p,div,h1,h2,h3,h4,h5,h6,ul,ol,pre,blockquote,table"))) { run.push(c); continue; } flush(); const t = c.tagName;
+        if (/^H[1-6]$/.test(t)) { const s = tidy(line(c)).replace(/\s*\n/g, " "); if (s) out.push(`${"#".repeat(+t[1])} ${s}`); } else if (t === "HR") out.push("---"); else if (t === "PRE") { const s = c.textContent.replace(/\n$/, ""); const f = "`".repeat(Math.max(2, ...(s.match(/`{3,}/g) || []).map((x) => x.length)) + 1); out.push(`${f}${(c.querySelector("code")?.className.match(/language-([\w+#-]+)/) || [])[1] || ""}\n${s}\n${f}`); }
+        else if (t === "BLOCKQUOTE") { const s = block(c); if (s) out.push(s.split("\n").map((l) => (l ? `> ${l}` : ">")).join("\n")); } else if (t === "UL" || t === "OL") { let i = +(c.getAttribute("start") || 1); const items = [...c.children].filter((x) => x.tagName === "LI").map((li) => { const m = t === "OL" ? `${i++}. ` : "- "; const loose = [...li.children].filter((x) => x.tagName === "P").length > 1; const s = block(li); return m + (loose ? s : s.replace(/\n\n(?=(?:[-]|\d+\.) )/g, "\n")).replace(/\n(?=.)/g, `\n${" ".repeat(m.length)}`); }); if (items.length) out.push(items.join("\n")); }
+        else if (t === "TABLE") { const rows = [...c.rows].map((r) => [...r.cells].flatMap((x) => [cell(x), ...Array(Math.max(0, Math.min(50, x.colSpan) - 1)).fill("")])); const w = Math.max(0, ...rows.map((r) => r.length)); if (w) { const full = rows.map((r) => `| ${Array.from({ length: w }, (_, i) => r[i] || "").join(" | ")} |`); full.splice(1, 0, `| ${Array(w).fill("---").join(" | ")} |`); out.push(full.join("\n")); } } else { const s = block(c); if (s) out.push(s); } }
+      flush(); return out.join("\n\n"); };
+    return `${block(d.body).trim()}\n`;
+  };
+
   /* ---- Drag boxes on top of a picture. Used by crop, hide, sign and more. ---- */
   // boxes are {x, y, w, h} from 0 to 1.
   const boxes = (host, view, { list = [], one = false, fixed = false, ratio = null, look = "ink", onchange = () => {}, content } = {}) => {
@@ -477,5 +493,8 @@
   const copy = async (t) => { try { await navigator.clipboard.writeText(t); } catch { const a = el("textarea", { style: "position:fixed;opacity:0" }); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } };
   // Rows of [name, value]. Click a row to copy its value.
   const list = (rows) => el("div", { class: "copy-list" }, rows.map(([k, v]) => { const s = el("span", {}, k); let t; return el("button", { type: "button", onclick: async () => { await copy(String(v)); s.textContent = "Copied"; clearTimeout(t); t = setTimeout(() => { s.textContent = k; }, 1300); } }, el("b", {}, String(v)), s); }));
-  window.Kit = { ROOT, copy, list, need, script, el, pause, clamp, size, clock, base, ext, rename, many, esc, TYPES, canvas, pen, picture, draw, blob, flat, save, bytes, pdf, newPdf, savePdf, pdfView, pageShot, pages, audio, sound, wav, resample, saveSound, canAac, video, seek, film, cutSound, stretch, zip, get, table, hex, random, upright, ink, typist, embed, pager, cards, order, boxes, strip, wave };
+  // Keeps something in this browser for a tool that needs to remember. Says false if there was no room.
+  const keep = (name) => ({ read() { try { return JSON.parse(localStorage.getItem(`workshop:${name}`)); } catch { return null; } }, write(v) { try { localStorage.setItem(`workshop:${name}`, JSON.stringify(v)); return true; } catch { return false; } } });
+
+  window.Kit = { ROOT, keep, copy, list, need, script, el, pause, clamp, size, clock, base, ext, rename, many, esc, TYPES, canvas, pen, picture, draw, blob, flat, save, bytes, pdf, newPdf, savePdf, pdfView, pageShot, pages, audio, sound, wav, resample, saveSound, canAac, video, seek, film, cutSound, stretch, zip, get, toMd, table, hex, random, upright, ink, typist, embed, pager, cards, order, boxes, strip, wave };
 })();

@@ -24,7 +24,7 @@ Changed:  yes. Cut down to the characters we use and saved as WOFF2
 
 PICTURES
 
-Otto, the logo, the toy tools, the computer, the 64 tool icons and the sample
+Otto, the logo, the toy tools, the computer, the 79 tool icons and the sample
 photo of enamel mugs are ours, and LICENSE.txt covers them. The mugs in the
 photo are not real mugs.
 

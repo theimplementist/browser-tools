@@ -1,8 +1,8 @@
 # Otto's workshop
 
-64 small tools that run in your browser. Shrink a photo, sign a PDF, trim a video, tidy some JSON, make an invoice.
+79 small tools that run in your browser. Shrink a photo, sign a PDF, trim a video, tidy some JSON, make an invoice.
 
-No account, no subscription, no upload, no watermark, no daily limit. Your files stay on your computer, and it all works with the Wi-Fi off.
+No account, no subscription, no upload, no watermark, no daily limit. Your files stay on your computer, and it works with the Wi-Fi off. Only Request Maker needs the internet, to send the web requests you write.
 
 ## Three ways to use it
 
@@ -22,7 +22,7 @@ You can keep our design or use your own.
 
 - [Image Shrinker](tools/image-shrinker/): Makes picture files smaller. They look the same.
 - [Image Converter](tools/image-converter/): Turns pictures into JPG, PNG, WebP, ICO, BMP or text code.
-- [Image Resizer](tools/image-resizer/): Any size you like, or the exact size a website wants.
+- [Image Resizer](tools/image-resizer/): Any size you like. Turns and crops a whole pile too.
 - [Crop and Turn](tools/crop-and-turn/): Crop, rotate, flip, round the corners or cut a circle.
 - [Photo Filters](tools/photo-filters/): Twenty-two looks, plus light and colour controls.
 - [Plain Background Remover](tools/background-remover/): Rubs out plain backgrounds, green screens and the paper behind a signature.
@@ -32,9 +32,11 @@ You can keep our design or use your own.
 - [Image Joiner](tools/image-joiner/): Joins pictures side by side, in a stack or in a grid.
 - [Image Slicer](tools/image-slicer/): Cuts one picture into an even grid of pieces.
 - [Words on Pictures](tools/words-on-pictures/): Memes, captions and watermarks.
+- [Post Maker](tools/post-maker/): Pictures for posts, link previews and thumbnails, with your words on.
+- [Drawing Opener](tools/drawing-opener/): Opens DXF drawings and saves them as a PDF, SVG or PNG.
 - [Picture Colours](tools/colour-picker/): Pulls the main colours out of any picture.
 - [App Icon Maker](tools/app-icon-maker/): Every icon size a website or an app needs, from one picture or one letter.
-- [GIF Maker](tools/gif-maker/): Turns pictures or a video into a GIF, or a GIF back into pictures.
+- [GIF Maker](tools/gif-maker/): Makes GIFs from pictures or a video, and gets the pictures back out.
 - [Text Art](tools/text-art/): Types your picture out in letters.
 
 **PDFs**
@@ -44,12 +46,12 @@ You can keep our design or use your own.
 - [PDF Splitter](tools/pdf-splitter/): Takes pages out, or cuts one PDF into many.
 - [PDF Shrinker](tools/pdf-shrinker/): Shrinks the pictures inside. The words stay sharp.
 - [PDF to Pictures](tools/pdf-to-pictures/): Every page as a JPG, PNG or WebP.
-- [PDF to Text](tools/pdf-to-text/): Gets the words out, ready to paste.
+- [PDF to Text](tools/pdf-to-text/): Gets the words out, or the tables as a spreadsheet.
 - [PDF Stamper](tools/pdf-stamper/): Page numbers, watermarks, headers, footers and dates.
 - [PDF Signer](tools/pdf-signer/): Draw your name, type words or add a tick, then put them on the page.
 - [PDF Locker](tools/pdf-locker/): Puts a password on, or takes off one you know.
 - [PDF Blackout](tools/pdf-blackout/): Hides words for good. Not just a black box on top.
-- [PDF Maker](tools/pdf-maker/): Makes a PDF from pictures, plain text or Markdown.
+- [PDF Maker](tools/pdf-maker/): Makes a PDF from pictures, text, Word, PowerPoint or a web page.
 - [PDF Layout](tools/pdf-booklet/): Several pages on a sheet, a foldable booklet, new sizes and margins.
 
 **Sound and video**
@@ -74,16 +76,23 @@ You can keep our design or use your own.
 
 **Code and data**
 
-- [JSON Tidier](tools/json-tidier/): Tidy, squash, check, flatten or turn it into something else.
-- [Table Tamer](tools/table-tamer/): Opens a CSV, cleans it, and saves it as something else.
+- [JSON Tidier](tools/json-tidier/): Tidy, squash, check or convert JSON and YAML.
+- [Table Tamer](tools/table-tamer/): Opens a CSV, cleans it, charts it, and saves it as something else.
 - [Regex Tester](tools/regex-tester/): Try a pattern and watch what it catches.
 - [Code Presser](tools/code-tidier/): Irons HTML, CSS, SQL, XML and SVG, or squashes them flat.
-- [Password Maker](tools/password-maker/): Passwords, passphrases, PINs, IDs and secret keys.
+- [Password Maker](tools/password-maker/): Passwords, PINs, IDs, SSH keys and sign-in codes.
 - [Colour Lab](tools/colour-lab/): Mix a palette, copy any code and check people can read it.
 - [CSS Maker](tools/css-maker/): Shadows, gradients, corners, glass and patterns. Copy the code.
 - [Code Camera](tools/code-camera/): Turns code into a picture worth posting.
 - [Fake Data](tools/fake-data/): Pretend people, orders and dates for testing.
-- [File X-ray](tools/file-xray/): What a file really is, its fingerprint and its raw bytes.
+- [Link Lab](tools/link-lab/): Cleans tracking off links, reads them, and builds tagged ones.
+- [Request Maker](tools/request-maker/): Writes and sends web requests, and explains the answers.
+- [Server Helper](tools/server-helper/): Cron times, file permissions, and the sums behind networks.
+- [Git Helper](tools/git-helper/): The right command, commit message, branch or version number.
+- [Playground](tools/playground/): Type HTML, CSS and JavaScript and watch it run.
+- [Device Check](tools/device-check/): Tests your keyboard and shows what your browser tells websites.
+- [Database Viewer](tools/database-viewer/): Opens a SQLite file: look, search, ask it in SQL and save as CSV.
+- [File X-ray](tools/file-xray/): What a file really is, and everything hiding inside it.
 - [Time Converter](tools/time-machine/): Computer time to human time, and days between dates.
 
 **Handy things**
@@ -93,11 +102,17 @@ You can keep our design or use your own.
 - [File Renamer](tools/file-renamer/): Gives a pile of files sensible names.
 - [QR Maker](tools/qr-maker/): QR codes for links, Wi-Fi and contacts. Reads them too.
 - [Barcode Maker](tools/barcode-maker/): Barcodes for products, parcels and shelves.
-- [Invoice Maker](tools/invoice-maker/): Invoices, quotes and receipts as a clean PDF.
+- [Invoice Maker](tools/invoice-maker/): Invoices, quotes, orders and receipts as a clean PDF.
 - [Unit Converter](tools/unit-converter/): Length, weight, heat, speed, space and file sizes.
-- [Money and Maths](tools/calculator/): Percentages, tips, tax, loans, savings and margins.
+- [Money and Maths](tools/calculator/): Any sum, from a tip to a mortgage, plus fractions, primes and BMI.
 - [Tomato Timer](tools/timer/): Focus time, a countdown and a stopwatch.
 - [Decider](tools/decider/): Dice, coins, names from a hat. It takes the blame.
+- [Time Tracker](tools/time-tracker/): Start, stop, and see where the week went.
+- [Budget Planner](tools/budget-planner/): Give your money pots, then watch them. Reads your bank’s CSV.
+- [Link Page Maker](tools/link-page/): One page with all your links, to put anywhere you like.
+- [Launch Page Maker](tools/launch-page/): A one-page website for the thing you made.
+- [Flowchart Maker](tools/flowchart-maker/): Type the steps and it draws the chart.
+- [Whiteboard](tools/whiteboard/): Draw, stick notes and join things up on an endless board.
 - [Task Board](tools/task-board/): A to-do list and board that stays on your computer.
 
 ## How it is built

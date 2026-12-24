@@ -13,6 +13,13 @@ OTHER PEOPLE'S CODE
 
 It stays under its own licence. Ours does not cover it.
 
+Name:     js-yaml 5.6.1
+By:       Copyright (C) 2011-2015 by Vitaly Puzrin
+Source:   https://github.com/nodeca/js-yaml
+Licence:  MIT, full text in ../../workshop/vendor/licenses/js-yaml.txt
+Used for: reading and writing YAML
+Changed:  no, apart from a note at the top
+
 Name:     fflate 0.8.4
 By:       Copyright (c) 2026 Arjun Barrett
 Source:   https://github.com/101arrowz/fflate

@@ -14,18 +14,27 @@
   };
   Workshop.tool("pdf-locker", {
     sample: "pdf",
+    jobs: { "pdf-protect": { how: "on" }, "pdf-unlock": { how: "off" }, "pdf-change-password": { how: "new" }, "pdf-remove-metadata": { how: "clean" } },
     wait: "Choose a password",
     waitLine: "Then press Lock. If the PDF is locked already, pick “Take it off” and type the password you know.",
     options: [
-      { id: "how", type: "pick", label: "What to do", value: "on", of: [["on", "Put a password on"], ["off", "Take it off"], ["new", "Change it"]] },
-      { id: "old", type: "secret", label: "The password it has now", value: "", show: (o) => o.how !== "on" },
-      { id: "pass", type: "secret", label: "New password", value: "", show: (o) => o.how !== "off" },
-      { id: "again", type: "secret", label: "Same again", value: "", show: (o) => o.how !== "off" },
-      { id: "print", type: "toggle", label: "Let people print it", value: true, show: (o) => o.how !== "off" },
-      { id: "copy", type: "toggle", label: "Let people copy the words", value: true, show: (o) => o.how !== "off" },
-      { id: "edit", type: "toggle", label: "Let people change it", value: false, show: (o) => o.how !== "off" },
+      { id: "how", type: "pick", label: "What to do", value: "on", of: [["on", "Put a password on"], ["off", "Take it off"], ["new", "Change it"], ["clean", "Take out hidden details"]] },
+      { id: "old", type: "secret", label: "The password it has now", value: "", show: (o) => o.how === "off" || o.how === "new" },
+      { id: "pass", type: "secret", label: "New password", value: "", show: (o) => o.how === "on" || o.how === "new" },
+      { id: "again", type: "secret", label: "Same again", value: "", show: (o) => o.how === "on" || o.how === "new" },
+      { id: "print", type: "toggle", label: "Let people print it", value: true, show: (o) => o.how === "on" || o.how === "new" },
+      { id: "copy", type: "toggle", label: "Let people copy the words", value: true, show: (o) => o.how === "on" || o.how === "new" },
+      { id: "edit", type: "toggle", label: "Let people change it", value: false, show: (o) => o.how === "on" || o.how === "new" },
     ],
     async run(files, o, job) {
+      if (o.how === "clean") {
+        let gone = 0; const seen = []; const out = await job.each(files, async (f) => {
+          const d = await Kit.pdf(f); const { PDFName: N, PDFDict } = PDFLib; const c = d.context; for (const [k, v] of [["Title", d.getTitle()], ["Author", d.getAuthor()], ["Subject", d.getSubject()], ["Keywords", d.getKeywords()], ["Made with", d.getCreator()], ["Saved with", d.getProducer()]]) if (v) { gone++; if (files.length === 1) seen.push([k, v]); } const day = [["Made on", d.getCreationDate()], ["Changed on", d.getModificationDate()]]; for (const [k, v] of day) if (v) { gone++; if (files.length === 1) seen.push([k, v.toLocaleString()]); }
+          if (c.trailerInfo.Info) { c.delete(c.trailerInfo.Info); c.trailerInfo.Info = undefined; } c.trailerInfo.ID = undefined; const drop = (dict) => { for (const k of ["Metadata", "PieceInfo", "LastModified"]) { const v = dict.get(N.of(k)); if (!v) continue; if (k === "Metadata") { gone++; if (v instanceof PDFLib.PDFRef) c.delete(v); } dict.delete(N.of(k)); } }; for (const [, x] of c.enumerateIndirectObjects()) { const dict = x instanceof PDFDict ? x : x.dict; if (dict) drop(dict); }
+          const r = await savePdf(d, rename(f, "clean", "pdf")); return r;
+        });
+        return { files: out, node: seen.length ? Kit.list(seen) : undefined, stats: [["Taken out", String(gone)]], note: `${gone ? "" : "There were no hidden details to take out. "}Your copy has no author, dates or program names. Words, comments and pictures on the pages stay, and a picture can carry details of its own.` };
+      }
       if (o.how !== "off") { if (!o.pass) throw new Error("Type a password first."); if (o.pass !== o.again) throw new Error("The two passwords don’t match. Type them again."); }
       const out = await job.each(files, async (f) => {
         const d = await open(f, o.how === "on" ? undefined : o.old); if (o.how === "off") return savePdf(d, rename(f, "unlocked", "pdf"));

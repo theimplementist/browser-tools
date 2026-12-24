@@ -9,6 +9,8 @@ const path = require("path");
 global.window = {};
 require("./workshop/list.js");
 const { rooms, tools } = window.Shelf;
+// One tool can do many jobs. Each job is counted once, from "covers" in workshop/list.js.
+const jobs = new Set(tools.flatMap((t) => t.covers)).size;
 const at = (...p) => path.join(__dirname, ...p);
 // The legal pages are about the website, so the separate repo has none.
 const legal = [["privacy", "Privacy"], ["terms", "Terms"], ["cookies", "Cookies"], ["disclaimer", "Disclaimer"]].filter(([f]) => fs.existsSync(at(`${f}.html`)));
@@ -78,6 +80,7 @@ const page = (t, root) => {
 <section class="shelves home-only" id="shelves" aria-labelledby="shelves-title"${off}>
   <div class="wrap">
     <h2 id="shelves-title">Everything on the shelf</h2>
+    <p class="lede">${tools.length} tools that do ${jobs} jobs between them.</p>
     <button class="btn btn-lg" type="button" data-do="find">Find a tool</button>
 ${rooms.map((r) => `    <div class="room" id="room-${r.id}">
       <div class="room-head"><h3>${esc(r.name)}</h3><p class="lede">${esc(r.line)}</p></div>
@@ -173,6 +176,8 @@ const LIB = {
   jsqr: [{ Name: "jsQR 1.4.0", By: "Cosmo Wolfe and Jefff Nelson", Source: "https://github.com/cozmo/jsQR", Licence: lic("Apache-2.0", "jsqr"), "Used for": "reading QR codes", Changed: "no, apart from a note at the top" }],
   marked: [{ Name: "marked 18.4.4", By: "Copyright (c) 2018-2026, MarkedJS. Copyright (c) 2011-2018, Christopher Jeffrey", Source: "https://github.com/markedjs/marked", Licence: lic("MIT", "marked"), "Used for": "turning Markdown into a page", Changed: "no" }],
   barcode: [{ Name: "JsBarcode 3.12.3", By: "Copyright (c) 2016 Johan Lindell", Source: "https://github.com/lindell/JsBarcode", Licence: lic("MIT", "jsbarcode"), "Used for": "making barcodes", Changed: "no" }],
+  yaml: [{ Name: "js-yaml 5.6.1", By: "Copyright (C) 2011-2015 by Vitaly Puzrin", Source: "https://github.com/nodeca/js-yaml", Licence: lic("MIT", "js-yaml"), "Used for": "reading and writing YAML", Changed: "no, apart from a note at the top" }],
+  sql: [{ Name: "sql.js 1.17.0", By: "Copyright (c) 2017 sql.js authors", Source: "https://github.com/sql-js/sql.js", Licence: lic("MIT", "sql-js"), "Used for": "running SQLite inside the browser", Changed: "no, apart from a note at the top" }, { Name: "SQLite, inside sql.js", By: "D. Richard Hipp and the SQLite developers", Source: "https://sqlite.org/copyright.html", Licence: "public domain", "Used for": "reading and searching database files", Changed: "no" }],
   upng: [{ Name: "UPNG.js 2.1.0", By: "Copyright (c) 2017 Photopea", Source: "https://github.com/photopea/UPNG.js", Licence: lic("MIT", "upng"), "Used for": "making PNGs smaller", Changed: "no, apart from a note at the top" }, { Name: "pako 1.0.11", By: "Copyright (C) 2014-2017 Vitaly Puzrin and Andrei Tuputcyn\n          Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler", Source: "https://github.com/nodeca/pako", Licence: lic("MIT and Zlib", "pako"), "Used for": "squeezing data, for UPNG.js", Changed: "no, apart from a note at the top" }],
 };
 const fonts = [["Gabarito", "Naipe Foundry, Leandro Assis, Álvaro Franca and Felipe Casaprima\n          Copyright 2023 The Gabarito Project Authors", "https://github.com/naipefoundry/gabarito", "headings and buttons"], ["Onest", "Dmitri Voloshin and Andrey Kudryavtsev\n          Copyright 2021 The Onest Project Authors", "https://github.com/simpals/onest", "all other text"]].map(([n, by, src, use]) => ({ Name: n, By: by, Source: src, Licence: `OFL-1.1, full text in ../../assets/fonts/${n}-OFL.txt`, "Used for": use, Changed: "yes. Cut down to the characters we use and saved as WOFF2" }));
@@ -196,7 +201,7 @@ for (const t of tools) {
 const home = at("index.html"); const front = fs.readFileSync(home, "utf8"); const every = tools; const half = Math.ceil(every.length / 2);
 const ride = (list, copy) => `<ul${copy ? ' aria-hidden="true"' : ""}>${list.map((t) => `<li><a href="${t.own ? `tools/${t.id}/index.html` : `tools/index.html#${t.id}`}"${copy ? ' tabindex="-1"' : ""}><img src="tools/${t.id}/icon.webp" width="320" height="320" alt="" loading="lazy"><span>${t.name}</span></a></li>`).join("")}</ul>`;
 const mixed = every.map((t, i) => [(i * 37) % every.length, t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-write(home, front.replace(/(<!-- BELTS:START[^>]*-->)[\s\S]*?(<!-- BELTS:END -->)/, (_, a, b) => `${a}\n${[mixed.slice(0, half), mixed.slice(half)].map((l) => `  <div class="belt"><div class="belt-run">${ride(l)}${ride(l, true)}</div></div>`).join("\n")}\n  ${b}`).replace(/<h2 id="shop-title">[^<]*</, `<h2 id="shop-title">${every.length} real tools. Nothing to pay.<`));
+write(home, front.replace(/(<!-- BELTS:START[^>]*-->)[\s\S]*?(<!-- BELTS:END -->)/, (_, a, b) => `${a}\n${[mixed.slice(0, half), mixed.slice(half)].map((l) => `  <div class="belt"><div class="belt-run">${ride(l)}${ride(l, true)}</div></div>`).join("\n")}\n  ${b}`).replace(/<h2 id="shop-title">[^<]*</, `<h2 id="shop-title">${every.length} real tools. ${jobs} jobs. Nothing to pay.<`));
 write(at("tools", "workshop.webmanifest"), JSON.stringify({ name: "Otto’s workshop", short_name: "Workshop", description: "Free tools that run on your computer.", start_url: "index.html", scope: "./", display: "standalone", background_color: "#bfe0ff", theme_color: "#bfe0ff", icons: [{ src: "../assets/logo/icon-180.png", sizes: "180x180", type: "image/png" }, { src: "../assets/logo/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2) + "\n");
 
 /* ---- Works with no internet after the first visit ---- */
