@@ -352,9 +352,11 @@ const FILES = [
  "task-board/icon.webp",
  "task-board/app.webmanifest"
 ];
-self.addEventListener("install", (e) => e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+// Some web hosts turn x/index.html into x/. Browsers refuse to open a saved page that was redirected, so save a plain copy.
+const plain = async (r) => { if (!r.ok) throw new Error(`Couldn’t save ${r.url}`); return r.redirected ? new Response(await r.blob(), { headers: r.headers }) : r; };
+self.addEventListener("install", (e) => e.waitUntil(caches.open(BOX).then((c) => Promise.all(FILES.map((f) => fetch(f).then(plain).then((r) => c.put(f, r))))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("workshop-") && x !== BOX).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.match(e.request.url.replace(/[?#].*$/, "").replace(/\/$/, "/index.html")).then((hit) => hit || fetch(e.request)));
 });
