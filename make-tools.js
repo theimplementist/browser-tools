@@ -12,8 +12,7 @@ const { rooms, tools } = window.Shelf;
 // One tool can do many jobs. Each job is counted once, from "covers" in workshop/list.js.
 const jobs = new Set(tools.flatMap((t) => t.covers)).size;
 const at = (...p) => path.join(__dirname, ...p);
-// The legal pages are about the website, so the separate repo has none.
-const legal = [["privacy", "Privacy"], ["terms", "Terms"], ["cookies", "Cookies"], ["disclaimer", "Disclaimer"]].filter(([f]) => fs.existsSync(at(`${f}.html`)));
+const foot = require("./make-foot.js");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const need = (ok, why) => { if (!ok) throw new Error(why); };
 
@@ -34,7 +33,7 @@ const page = (t, root) => {
 <meta name="description" content="${esc(about)}">
 <meta name="theme-color" content="#bfe0ff">
 <link rel="icon" href="${t ? "icon.webp" : `${root}assets/logo/mark.svg`}" type="image/${t ? "webp" : "svg+xml"}">
-<!-- SITE:START -->${t ? "" : '<link rel="manifest" href="workshop.webmanifest">'}<!-- SITE:END -->
+<!-- SITE:START --><link rel="stylesheet" href="${root}workshop/foot.css">${t ? "" : '<link rel="manifest" href="workshop.webmanifest">'}<!-- SITE:END -->
 <link rel="stylesheet" href="${root}workshop/shop.css">
 </head>
 <body data-root="${root}"${t ? ` data-tool="${t.id}"` : ""} data-title="The workshop: free tools that run on your computer">
@@ -128,23 +127,13 @@ ${tools.filter((x) => x.room === r.id).map((x) => `        ${item(x, root)}`).jo
 <!-- SITE:END -->
 </main>
 <!-- SITE:START -->
-<footer class="foot">
-  <div class="wrap">
-    <p>Your files stay with you. So does your money.</p>
-    <nav aria-label="Footer">
-      <a href="${root}index.html">The Open Sourced</a>
-      <a href="${root}tools/index.html#shelves">All tools</a>
-${legal.map(([f, n]) => `      <a href="${root}${f}.html">${n}</a>\n`).join("")}      <a href="${root}LICENSE.txt">Licence</a>
-      <a href="${root}CREDITS.txt">Credits</a>
-      <button class="link" type="button" data-do="forget">Forget my settings</button>
-    </nav>
-  </div>
-</footer>
+${foot({ root, line: "Your files stay with you. So does your money.", shop: true })}
 <dialog class="finder" id="finder" aria-label="Find a tool">
   <div class="finder-top"><input id="q" type="search" placeholder="What do you need done?" aria-label="What do you need done?" autocomplete="off" spellcheck="false"><form method="dialog"><button class="btn btn-quiet">Close</button></form></div>
   <p id="found-count" role="status"></p>
   <ul id="found"></ul>
 </dialog>
+<script src="${root}workshop/foot.js" defer></script>
 <!-- SITE:END -->
 <input type="file" id="file" hidden>
 <div class="toast" id="toast" role="status"></div>
@@ -201,13 +190,13 @@ for (const t of tools) {
 const home = at("index.html"); const front = fs.readFileSync(home, "utf8"); const every = tools; const half = Math.ceil(every.length / 2);
 const ride = (list, copy) => `<ul${copy ? ' aria-hidden="true"' : ""}>${list.map((t) => `<li><a href="${t.own ? `tools/${t.id}/index.html` : `tools/index.html#${t.id}`}"${copy ? ' tabindex="-1"' : ""}><img src="tools/${t.id}/icon.webp" width="320" height="320" alt="" loading="lazy"><span>${t.name}</span></a></li>`).join("")}</ul>`;
 const mixed = every.map((t, i) => [(i * 37) % every.length, t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-write(home, front.replace(/(<!-- BELTS:START[^>]*-->)[\s\S]*?(<!-- BELTS:END -->)/, (_, a, b) => `${a}\n${[mixed.slice(0, half), mixed.slice(half)].map((l) => `  <div class="belt"><div class="belt-run">${ride(l)}${ride(l, true)}</div></div>`).join("\n")}\n  ${b}`).replace(/<h2 id="shop-title">[^<]*</, `<h2 id="shop-title">${every.length} real tools. ${jobs} jobs. Nothing to pay.<`));
+write(home, front.replace(/(<!-- BELTS:START[^>]*-->)[\s\S]*?(<!-- BELTS:END -->)/, (_, a, b) => `${a}\n${[mixed.slice(0, half), mixed.slice(half)].map((l) => `  <div class="belt"><div class="belt-run">${ride(l)}${ride(l, true)}</div></div>`).join("\n")}\n  ${b}`).replace(/(<!-- FOOT:START[^>]*-->)[\s\S]*?(<!-- FOOT:END -->)/, (_, a, b) => `${a}\n${foot({ top: "#top", line: "Stop paying for a pile of tools, and start shipping with tools you own." })}\n${b}`).replace(/<h2 id="shop-title">[^<]*</, `<h2 id="shop-title">${every.length} real tools. ${jobs} jobs. Nothing to pay.<`));
 write(at("tools", "workshop.webmanifest"), JSON.stringify({ name: "Otto’s workshop", short_name: "Workshop", description: "Free tools that run on your computer.", start_url: "index.html", scope: "./", display: "standalone", background_color: "#bfe0ff", theme_color: "#bfe0ff", icons: [{ src: "../assets/logo/icon-180.png", sizes: "180x180", type: "image/png" }, { src: "../assets/logo/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2) + "\n");
 
 /* ---- Works with no internet after the first visit ---- */
 const list = [];
 for (const f of fs.readdirSync(at("workshop", "vendor"))) if (f.endsWith(".js")) list.push(`../workshop/vendor/${f}`);
-for (const f of ["shop.css", "shop.js", "kit.js", "list.js", "samples.js"]) list.push(`../workshop/${f}`);
+for (const f of ["shop.css", "foot.css", "shop.js", "foot.js", "kit.js", "list.js", "samples.js"]) list.push(`../workshop/${f}`);
 for (const f of ["Gabarito.woff2", "Onest.woff2"]) list.push(`../assets/fonts/${f}`);
 for (const f of ["otto-lid", "otto-body", "otto-closed", "otto-wave", "otto-builder", "otto-code"]) list.push(`../assets/img/${f}.webp`);
 list.push("../assets/logo/wordmark.svg", "../assets/logo/mark.svg", "index.html", "./", "workshop.webmanifest");

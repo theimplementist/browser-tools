@@ -323,7 +323,7 @@
       home.hidden = false; $$(".home-only").forEach((s) => { s.hidden = false; }); bench.hidden = true; document.title = document.body.dataset.title;
       document.body.style.removeProperty("--room");
       if (held.length) showPicks(false);
-      if (id === "shelves") { await pause(); $("#shelves")?.scrollIntoView(); }
+      if (id === "shelves" || id.startsWith("room-")) { await pause(); document.getElementById(id)?.scrollIntoView(); }
       return;
     }
     if (byId[want].own) { location.href = `${ROOT}tools/${want}/index.html`; return; }

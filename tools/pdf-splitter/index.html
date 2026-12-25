@@ -8,7 +8,7 @@
 <meta name="description" content="Takes pages out, or cuts one PDF into many. Free, with no account and no upload.">
 <meta name="theme-color" content="#bfe0ff">
 <link rel="icon" href="icon.webp" type="image/webp">
-<!-- SITE:START --><!-- SITE:END -->
+<!-- SITE:START --><link rel="stylesheet" href="../../workshop/foot.css"><!-- SITE:END -->
 <link rel="stylesheet" href="../../workshop/shop.css">
 </head>
 <body data-root="../../" data-tool="pdf-splitter" data-title="The workshop: free tools that run on your computer">
@@ -207,14 +207,44 @@
 <!-- SITE:START -->
 <footer class="foot">
   <div class="wrap">
-    <p>Your files stay with you. So does your money.</p>
-    <nav aria-label="Footer">
-      <a href="../../index.html">The Open Sourced</a>
-      <a href="../../tools/index.html#shelves">All tools</a>
-      <a href="../../LICENSE.txt">Licence</a>
-      <a href="../../CREDITS.txt">Credits</a>
-      <button class="link" type="button" data-do="forget">Forget my settings</button>
-    </nav>
+    <div class="foot-top">
+      <div>
+        <p class="foot-line">Your files stay with you. So does your money.</p>
+        <a class="btn btn-lg btn-hot" href="../../tools/index.html#shelves">Pick a tool</a>
+      </div>
+      <nav aria-label="Tools by room">
+        <ul class="foot-rooms">
+          <li><a href="../../tools/index.html#room-pictures">Pictures</a></li>
+          <li><a href="../../tools/index.html#room-pdfs">PDFs</a></li>
+          <li><a href="../../tools/index.html#room-media">Sound and video</a></li>
+          <li><a href="../../tools/index.html#room-words">Words</a></li>
+          <li><a href="../../tools/index.html#room-code">Code and data</a></li>
+          <li><a href="../../tools/index.html#room-handy">Handy things</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-sign">
+      <a class="mast" href="../../index.html" aria-label="The Open Sourced, home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 14 831 116" class="wordmark" aria-hidden="true" focusable="false"><path d="M20.69 104V42.56H37.05V104ZM0.92 51.58V35.9H56.97V51.58ZM62.79 104V35.9H78.99V104ZM93.2 104V75.79Q93.2 71.96 91.99 70.78Q90.79 69.59 88.51 69.59Q86.77 69.59 84.88 70.24Q83 70.89 81.12 72.13Q79.25 73.37 77.47 75.08L72.14 64.48Q74.63 61.67 77.97 59.24Q81.31 56.81 85.27 55.27Q89.24 53.74 93.6 53.74Q98.5 53.74 101.61 55.41Q104.72 57.09 106.43 59.92Q108.14 62.76 108.77 66.38Q109.4 70 109.4 73.9V104ZM139.61 104.92Q132.2 104.92 126.65 101.81Q121.1 98.7 118.02 93Q114.95 87.3 114.95 79.55Q114.95 72 118.02 66.19Q121.1 60.37 126.65 57.06Q132.2 53.74 139.61 53.74Q147.27 53.74 152.79 57.21Q158.3 60.68 161.3 66.45Q164.3 72.23 164.3 79.32Q164.3 80.86 164.21 82.18Q164.12 83.51 163.95 84.26H126.97V73.29H151.39L150.04 76.94Q150.04 72.18 147.52 69.19Q145 66.2 139.76 66.2Q135.02 66.2 132.2 69.01Q129.38 71.81 129.38 76.52V82.03Q129.38 87.12 132.4 89.89Q135.43 92.65 140.76 92.65Q145.05 92.65 147.6 90.95Q150.15 89.26 151.94 86.7L162.65 92.48Q159.56 98.24 153.6 101.58Q147.63 104.92 139.61 104.92ZM303.75 105.31Q297.38 105.31 292.68 102.42Q287.97 99.54 285.37 93.8Q282.77 88.07 282.77 79.55Q282.77 71.46 285.45 65.73Q288.12 59.99 292.87 56.86Q297.61 53.74 303.91 53.74Q310.55 53.74 315.6 57.06Q320.65 60.37 323.53 66.19Q326.41 72 326.41 79.55Q326.41 86.99 323.49 92.85Q320.58 98.7 315.45 102Q310.32 105.31 303.75 105.31ZM275.99 123V55.05H288.03L292.19 68.44H291.27V89.59H292.19V123ZM300.72 89.74Q304.63 89.74 307.28 86.86Q309.93 83.99 309.93 79.55Q309.93 75.09 307.28 72.16Q304.63 69.23 300.72 69.23Q296.84 69.23 294.11 72.15Q291.39 75.06 291.39 79.52Q291.39 83.99 294.11 86.86Q296.84 89.74 300.72 89.74ZM354.51 104.92Q347.1 104.92 341.55 101.81Q336 98.7 332.92 93Q329.85 87.3 329.85 79.55Q329.85 72 332.92 66.19Q336 60.37 341.55 57.06Q347.1 53.74 354.51 53.74Q362.17 53.74 367.69 57.21Q373.2 60.68 376.2 66.45Q379.2 72.23 379.2 79.32Q379.2 80.86 379.11 82.18Q379.02 83.51 378.85 84.26H341.87V73.29H366.29L364.94 76.94Q364.94 72.18 362.42 69.19Q359.9 66.2 354.66 66.2Q349.92 66.2 347.1 69.01Q344.28 71.81 344.28 76.52V82.03Q344.28 87.12 347.3 89.89Q350.33 92.65 355.66 92.65Q359.95 92.65 362.5 90.95Q365.05 89.26 366.84 86.7L377.55 92.48Q374.46 98.24 368.5 101.58Q362.53 104.92 354.51 104.92ZM416.7 53.74Q421.6 53.74 424.71 55.41Q427.82 57.09 429.53 59.92Q431.24 62.76 431.87 66.38Q432.5 70 432.5 73.9V104H416.3V75.79Q416.3 71.96 415.09 70.78Q413.89 69.59 411.61 69.59Q409.87 69.59 407.98 70.24Q406.1 70.89 404.22 72.13Q402.35 73.37 400.57 75.08L397.12 67.03H402.09V104H385.89V55.05H397.86L401.1 65.1L395.24 64.48Q397.73 61.67 401.07 59.24Q404.41 56.81 408.37 55.27Q412.34 53.74 416.7 53.74ZM492 105.73Q485.86 105.73 480.68 103.94Q475.5 102.15 471.44 98.61Q467.38 95.08 464.65 89.77L477.01 81.86Q479.82 86.17 483.98 88.55Q488.14 90.92 492.91 90.92Q496.87 90.92 498.87 89.3Q500.87 87.67 500.87 85.11Q500.87 83.46 499.98 82.2Q499.09 80.94 496.61 79.79Q494.13 78.64 489.46 77.6Q480.89 75.6 475.89 72.58Q470.89 69.55 468.81 65.32Q466.73 61.09 466.73 55.74Q466.73 49.68 469.79 44.85Q472.85 40.01 478.55 37.16Q484.25 34.31 492.1 34.31Q501.02 34.31 507.21 37.82Q513.41 41.33 516.93 46.94L504.55 55.7Q502.07 52.44 498.33 51.02Q494.6 49.6 491.03 49.6Q487.3 49.6 485.16 51.02Q483.03 52.44 483.03 54.98Q483.03 57.38 485.27 58.93Q487.51 60.48 494.12 62.02Q502.52 63.97 507.73 66.89Q512.94 69.82 515.35 74.08Q517.76 78.33 517.76 84.45Q517.76 90.56 514.66 95.38Q511.55 100.2 505.76 102.96Q499.97 105.73 492 105.73ZM547.31 105.31Q539.65 105.31 533.8 102Q527.95 98.7 524.66 92.89Q521.37 87.07 521.37 79.58Q521.37 72 524.66 66.19Q527.95 60.37 533.8 57.06Q539.65 53.74 547.31 53.74Q555.07 53.74 560.94 57.06Q566.81 60.37 570.07 66.19Q573.34 72 573.34 79.58Q573.34 87.07 570.07 92.89Q566.81 98.7 560.94 102Q555.07 105.31 547.31 105.31ZM547.32 89.51Q551.51 89.51 554.23 86.73Q556.94 83.96 556.94 79.5Q556.94 74.97 554.23 72.22Q551.51 69.46 547.32 69.46Q543.19 69.46 540.52 72.21Q537.85 74.97 537.85 79.45Q537.85 83.94 540.52 86.73Q543.19 89.51 547.32 89.51ZM596.52 105.31Q591.1 105.31 587.67 103.71Q584.24 102.11 582.32 99.35Q580.4 96.6 579.64 92.93Q578.89 89.27 578.89 85.14V55.05H595.09V83.26Q595.09 87.01 596.56 88.23Q598.03 89.46 600.31 89.46Q602.08 89.46 603.83 88.89Q605.59 88.31 607.36 87.1Q609.13 85.88 610.81 83.97L614.18 92.02H609.21V55.05H625.49V104H613.53L610.2 93.95L616.07 94.56Q613.7 97.28 610.58 99.76Q607.45 102.24 603.91 103.77Q600.38 105.31 596.52 105.31ZM647.06 55.05 651.29 68.71V104H635.09V55.05ZM647.5 78.16 644.94 77.06V64.33L645.92 63.15Q647.15 61.43 649.45 59.23Q651.76 57.02 654.81 55.38Q657.86 53.74 661.17 53.74Q662.82 53.74 664.09 53.98Q665.37 54.22 666.14 54.72V69.46H662.81Q656.55 69.46 652.72 71.55Q648.9 73.63 647.5 78.16ZM693.33 105.31Q685.83 105.31 680.14 101.98Q674.45 98.65 671.3 92.8Q668.15 86.95 668.15 79.45Q668.15 72.02 671.3 66.21Q674.45 60.39 680.14 57.07Q685.83 53.74 693.33 53.74Q701.81 53.74 707.92 57.82Q714.02 61.9 716.62 68.84L702.07 75.36Q700.78 72.62 698.8 71.04Q696.83 69.46 693.49 69.46Q689.64 69.46 686.98 72.16Q684.32 74.86 684.32 79.45Q684.32 84.11 686.98 86.77Q689.64 89.43 693.49 89.43Q696.83 89.43 698.8 87.89Q700.78 86.35 702.07 83.69L716.62 90.13Q714 96.99 707.83 101.15Q701.66 105.31 693.33 105.31ZM743.01 104.92Q735.6 104.92 730.05 101.81Q724.5 98.7 721.42 93Q718.35 87.3 718.35 79.55Q718.35 72 721.42 66.19Q724.5 60.37 730.05 57.06Q735.6 53.74 743.01 53.74Q750.67 53.74 756.19 57.21Q761.7 60.68 764.7 66.45Q767.7 72.23 767.7 79.32Q767.7 80.86 767.61 82.18Q767.52 83.51 767.35 84.26H730.37V73.29H754.79L753.44 76.94Q753.44 72.18 750.92 69.19Q748.4 66.2 743.16 66.2Q738.42 66.2 735.6 69.01Q732.78 71.81 732.78 76.52V82.03Q732.78 87.12 735.8 89.89Q738.83 92.65 744.16 92.65Q748.45 92.65 751 90.95Q753.55 89.26 755.34 86.7L766.05 92.48Q762.96 98.24 757 101.58Q751.03 104.92 743.01 104.92ZM794.05 105.31Q787.5 105.31 782.4 101.99Q777.3 98.68 774.42 92.81Q771.55 86.95 771.55 79.5Q771.55 71.98 774.46 66.16Q777.38 60.35 782.51 57.04Q787.65 53.74 794.2 53.74Q800.57 53.74 805.28 56.62Q809.99 59.5 812.58 65.24Q815.18 70.98 815.18 79.5Q815.18 87.48 812.51 93.27Q809.83 99.06 805.09 102.18Q800.34 105.31 794.05 105.31ZM797.23 89.74Q801.21 89.74 803.89 86.86Q806.57 83.99 806.57 79.52Q806.57 75.06 803.89 72.15Q801.21 69.23 797.23 69.23Q793.33 69.23 790.67 72.15Q788.02 75.06 788.02 79.5Q788.02 83.96 790.67 86.85Q793.33 89.74 797.23 89.74ZM809.92 104 805.76 90.6H806.68V69.46H805.76V35.9H821.96V104Z" fill="#FFFFFF"/><path d="M197.33 57.1A35 35 0 1 0 262.07 57.1Z" fill="#FF6B1A" stroke="#FF6B1A" stroke-width="3.5" stroke-linejoin="round"/><path class="lid" d="M197.33 57.1A35 35 0 0 1 262.07 57.1Z" fill="#FF6B1A" stroke="#FF6B1A" stroke-width="3.5" stroke-linejoin="round" transform="rotate(27 262.07 57.1)"/><ellipse cx="217.1" cy="75.3" rx="4.38" ry="6.47" fill="#0E1626"/><ellipse cx="242.3" cy="75.3" rx="4.38" ry="6.47" fill="#0E1626"/></svg></a>
+      <ul class="foot-stand" aria-label="A few of the tools">
+        <li style="--x:29;--y:35.9"><a href="../../tools/invoice-maker/index.html" data-tool="invoice-maker"><img src="../../tools/invoice-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Invoice Maker</span></a></li>
+        <li class="roomy" style="--x:140;--y:53.7"><a href="../../tools/timer/index.html" data-tool="timer"><img src="../../tools/timer/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Tomato Timer</span></a></li>
+        <li style="--x:314;--y:53.7"><a href="../../tools/fake-data/index.html" data-tool="fake-data"><img src="../../tools/fake-data/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Fake Data</span></a></li>
+        <li class="roomy" style="--x:409;--y:53.7"><a href="../../tools/recorder/index.html" data-tool="recorder"><img src="../../tools/recorder/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Recorder</span></a></li>
+        <li style="--x:492;--y:35"><a href="../../tools/video-shrinker/index.html" data-tool="video-shrinker"><img src="../../tools/video-shrinker/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Video Shrinker</span></a></li>
+        <li class="roomy" style="--x:602;--y:55"><a href="../../tools/pdf-locker/index.html" data-tool="pdf-locker"><img src="../../tools/pdf-locker/icon.webp" width="320" height="320" alt="" loading="lazy"><span>PDF Locker</span></a></li>
+        <li style="--x:743;--y:53.7"><a href="../../tools/whiteboard/index.html" data-tool="whiteboard"><img src="../../tools/whiteboard/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Whiteboard</span></a></li>
+      </ul>
+    </div>
+    <div class="foot-end">
+      <p>Free to use, change and share, at home or at work. Just don’t sell it.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="../../LICENSE.txt">Licence</a></li>
+          <li><a href="../../CREDITS.txt">Credits</a></li>
+          <li><button type="button" data-do="forget">Forget my settings</button></li>
+        </ul>
+      </nav>
+    </div>
   </div>
 </footer>
 <dialog class="finder" id="finder" aria-label="Find a tool">
@@ -222,6 +252,7 @@
   <p id="found-count" role="status"></p>
   <ul id="found"></ul>
 </dialog>
+<script src="../../workshop/foot.js" defer></script>
 <!-- SITE:END -->
 <input type="file" id="file" hidden>
 <div class="toast" id="toast" role="status"></div>
