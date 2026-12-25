@@ -1,0 +1,17 @@
+{
+  "name": "Time Converter",
+  "short_name": "Time Converter",
+  "description": "Computer time to human time, and days between dates.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

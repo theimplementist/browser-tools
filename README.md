@@ -8,13 +8,13 @@ No account, no subscription, no upload, no watermark, no daily limit. Your files
 
 **1. In your browser.** Download this folder and double-click `index.html`. There is nothing to install. Feed Otto a file, then pick a tool.
 
-**2. On your own computer.** Every tool has a "Download the tool" button. You get one small folder that opens with no internet.
+**2. On your own computer.** Keep this folder. It works with no internet. For one tool on your desktop, make a shortcut to `index.html` in that tool's folder.
 
-**3. Built by your AI agent.** Give the link to this page to Claude Code, Codex or any other coding agent, and say something like:
+**3. Built by your AI agent.** Give this folder to Claude Code, Codex or another good coding agent, and say something like:
 
-> Read AGENTS.md in this repo. Make me a desktop app from the PDF Joiner and Image Shrinker, with an icon on my desktop. Ask me about the design first.
+> Read AGENTS.md in this folder. Look at my computer, pick the simplest setup that works, and put the PDF Joiner and Image Shrinker on my desktop. Ask me about the design first.
 
-You can keep our design or use your own.
+You can keep our design or use your own. There is no installer. Your agent reads the code, checks it is safe and sets it up with what your computer already has.
 
 ## The tools
 

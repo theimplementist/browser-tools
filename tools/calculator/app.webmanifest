@@ -1,0 +1,17 @@
+{
+  "name": "Money and Maths",
+  "short_name": "Money and Maths",
+  "description": "Any sum, from a tip to a mortgage, plus fractions, primes and BMI.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

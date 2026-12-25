@@ -1,0 +1,17 @@
+{
+  "name": "Device Check",
+  "short_name": "Device Check",
+  "description": "Tests your keyboard and shows what your browser tells websites.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

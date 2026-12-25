@@ -1,0 +1,17 @@
+{
+  "name": "Post Maker",
+  "short_name": "Post Maker",
+  "description": "Pictures for posts, link previews and thumbnails, with your words on.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 <meta name="description" content="A to-do list and kanban board in one. Free, no account, and your tasks stay on your computer.">
 <meta name="theme-color" content="#bfe0ff">
 <link rel="icon" href="../../assets/logo/mark.svg" type="image/svg+xml">
+<!-- SITE:START --><link rel="manifest" href="app.webmanifest"><script src="../../workshop/app.js"></script><!-- SITE:END -->
 <style>
 /*!
  * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
@@ -146,10 +147,11 @@ footer img { display: block; width: 100%; height: auto; margin-top: 2rem; }
     <div class="wrap">
       <div>
         <h2 id="take-title">Take it with you</h2>
-        <p>You can use it right here in your browser. You can download it as one file and open it on your computer. Or you can give the code to an AI agent, such as Claude Code or Codex, and ask it for an app in your design or ours.</p>
-        <p>Tasks live in this browser only. To move them, save a backup here and open it in your copy.</p>
+        <p>You can use it right here in your browser. You can download it as an app, with its own icon and window on Windows or Mac. It opens from our site, and works with no internet too. Or you can give the code to an AI agent, such as Claude Code or Codex, and ask it for an app in your design or ours.</p>
+        <p>Tasks live in this browser only. To move them somewhere else, save a backup here and open it there.</p>
         <div class="tools">
-          <button class="btn" type="button" id="download">Download the app</button>
+          <button class="btn" type="button" id="get-app">Download the app</button>
+          <button class="btn quiet" type="button" id="download">Take the file</button>
           <button class="btn agent" type="button" id="copy">Copy for your agent</button>
         </div>
       </div>
@@ -227,7 +229,7 @@ SOFTWARE.</pre>
  */
 "use strict";
 // Taken before anything is drawn, so the download holds the app and none of your tasks.
-const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML + "\n";
+const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML.replace(/<!-- SITE:START -->[\s\S]*?<!-- SITE:END -->/g, "") + "\n";
 
 const KEY = "tos-task-board";
 const COLUMNS = [["todo", "To do"], ["doing", "Doing"], ["done", "Done"]];
@@ -493,15 +495,19 @@ $("#file").onchange = async (e) => {
   }
 };
 
+if (window.GetApp && !window.GetApp.inApp && location.protocol !== "file:") $("#get-app").onclick = () => window.GetApp.get("Task Board");
+else $("#get-app").hidden = true;
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../offline.js").catch(() => {});
 $("#download").onclick = () => download("task-board.html", SOURCE, "text/html");
 $("#copy").onclick = async () => {
-  const text = "Turn this task board into an app that runs on my computer. You can keep its design or use mine.\n" +
+  const text = "Put this task board on my computer, with an icon on my desktop. You can keep its design or use mine.\n\n" +
+    "How to set it up:\n1. Look at this computer first: the system, the browsers and what comes built in. Only look.\n2. Pick the simplest setup that works here. This is one finished page, so usually that means saving it as a file and adding a desktop icon that opens it in its own browser window.\n3. Keep it hard to break: no app frameworks, nothing to install, no server and no installer.\n4. Check the code is safe, then tell me what you picked and why.\n5. Test it from the icon. Add a task, close it, open it again and make sure the task is still there.\n\n" +
     "It is under MIT + Commons Clause: I may use, change and share it, but not sell it. Keep the copyright note and the full licence text, even if you rebrand it.\n\n" + SOURCE;
   try {
     await navigator.clipboard.writeText(text);
     toast("Copied. Paste it to your agent.");
   } catch (e) {
-    toast("Your browser blocked copying. Download the app and give your agent the file.");
+    toast("Your browser blocked copying. Press \"Take the file\" and give your agent the file.");
   }
 };
 

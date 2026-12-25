@@ -1,0 +1,17 @@
+{
+  "name": "Markdown Writer",
+  "short_name": "Markdown Writer",
+  "description": "Write on the left, see it on the right. Save as a web page.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

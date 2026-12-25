@@ -1,0 +1,17 @@
+{
+  "name": "Screenshot Framer",
+  "short_name": "Screenshot Framer",
+  "description": "Puts a screenshot in a browser, a phone or a laptop.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

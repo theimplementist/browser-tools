@@ -1,0 +1,17 @@
+{
+  "name": "Picture Colours",
+  "short_name": "Picture Colours",
+  "description": "Pulls the main colours out of any picture.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

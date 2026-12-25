@@ -1,0 +1,17 @@
+{
+  "name": "PDF to Text",
+  "short_name": "PDF to Text",
+  "description": "Gets the words out, or the tables as a spreadsheet.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Fake Data",
+  "short_name": "Fake Data",
+  "description": "Pretend people, orders and dates for testing.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

@@ -11,6 +11,16 @@
   window.Shelf = {
     // Paste the public address of the code here once it is online, and every tool will link to it.
     repo: "",
+    // How an AI agent sets a tool up. Used by "Copy for your agent", the READ ME in "Take the files", and AGENTS.md in the tools repo.
+    setup: [
+      "Look at this computer before you choose anything: the system and its version, the browsers it has, and what comes built in. Only look. Don't change settings.",
+      "Read the code and check it is safe. It should not send files anywhere.",
+      "Pick the simplest setup that does the job on this computer. First choice: keep the folder as it is, somewhere it won't be moved, and add a desktop icon that opens the tool in its own browser window. If this computer has no browser that can do that, let the icon open the page in the normal browser.",
+      "Only if the person needs something a browser page can't do, write a small app with what the computer already includes. Ask first, and say what it adds.",
+      "Keep it hard to break. No Tauri, Electron or other app frameworks, no packages or build tools to install, no server, nothing running in the background, and no installer.",
+      "Tell the person what you found and what you picked, in one or two plain sentences.",
+      "Test it the way they will use it: open it from the icon, use a real file, go offline if you can, then close it and open it again. Don't say it works until it does. Then tell them how to remove it.",
+    ],
     rooms: [
       { id: "pictures", name: "Pictures", line: "Shrink them, crop them, put sunglasses on them." },
       { id: "pdfs", name: "PDFs", line: "The paperwork that paper invented to get even." },

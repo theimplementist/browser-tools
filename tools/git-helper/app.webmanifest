@@ -1,0 +1,17 @@
+{
+  "name": "Git Helper",
+  "short_name": "Git Helper",
+  "description": "The right command, commit message, branch or version number.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

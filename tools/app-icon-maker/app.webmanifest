@@ -1,0 +1,17 @@
+{
+  "name": "App Icon Maker",
+  "short_name": "App Icon Maker",
+  "description": "Every icon size a website or an app needs, from one picture or one letter.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

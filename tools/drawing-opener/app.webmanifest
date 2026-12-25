@@ -1,0 +1,17 @@
+{
+  "name": "Drawing Opener",
+  "short_name": "Drawing Opener",
+  "description": "Opens DXF drawings and saves them as a PDF, SVG or PNG.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

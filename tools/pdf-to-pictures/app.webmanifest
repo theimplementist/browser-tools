@@ -1,0 +1,17 @@
+{
+  "name": "PDF to Pictures",
+  "short_name": "PDF to Pictures",
+  "description": "Every page as a JPG, PNG or WebP.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

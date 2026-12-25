@@ -6,15 +6,26 @@ A person has given you this repo so you can build them their own version of one 
 
 1. Which tools? The list is in `README.md`. The details are in `workshop/list.js`.
 2. Our design or theirs?
-3. What computer do they use: Windows, Mac or Linux?
 
-## The quickest version that works
+Don't ask what computer they have. Look for yourself.
 
-Everything runs from a folder, with no server. To put it on someone's desktop, copy the folder somewhere they will keep it, then make a shortcut to `tools/<name>/index.html`, using that tool's `icon.webp` turned into an `.ico` (Windows) or `.icns` (Mac). On Windows, opening it with `msedge --app="file:///..."` or `chrome --app="file:///..."` gives it its own window.
+## Set it up
+
+1. Look at this computer before you choose anything: the system and its version, the browsers it has, and what comes built in. Only look. Don't change settings.
+2. Read the code and check it is safe. It should not send files anywhere.
+3. Pick the simplest setup that does the job on this computer. First choice: keep the folder as it is, somewhere it won't be moved, and add a desktop icon that opens the tool in its own browser window. If this computer has no browser that can do that, let the icon open the page in the normal browser.
+4. Only if the person needs something a browser page can't do, write a small app with what the computer already includes. Ask first, and say what it adds.
+5. Keep it hard to break. No Tauri, Electron or other app frameworks, no packages or build tools to install, no server, nothing running in the background, and no installer.
+6. Tell the person what you found and what you picked, in one or two plain sentences.
+7. Test it the way they will use it: open it from the icon, use a real file, go offline if you can, then close it and open it again. Don't say it works until it does. Then tell them how to remove it.
+
+## How the simplest setup works
+
+Everything runs from a folder, with no server. Copy the folder somewhere they will keep it, then make a shortcut to `tools/<name>/index.html`, using that tool's `icon.webp` turned into an `.ico` (Windows) or `.icns` (Mac). On Windows, opening it with `msedge --app="file:///..."` or `chrome --app="file:///..."` gives it its own window.
 
 Add `data-only="<name>"` to the `<body>` tag of the tool's page to hide the links to the other tools.
 
-If they want a true desktop app, wrap the same folder in Tauri or Electron. The tools need no changes.
+Tools that remember things keep them in that browser on that computer, so always open the tool the same way, from the same place.
 
 ## How a tool is written
 

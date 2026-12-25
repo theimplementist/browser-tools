@@ -1,0 +1,17 @@
+{
+  "name": "Words on Pictures",
+  "short_name": "Words on Pictures",
+  "description": "Memes, captions and watermarks.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

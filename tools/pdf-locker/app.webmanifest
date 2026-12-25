@@ -1,0 +1,17 @@
+{
+  "name": "PDF Locker",
+  "short_name": "PDF Locker",
+  "description": "Puts a password on, or takes off one you know.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

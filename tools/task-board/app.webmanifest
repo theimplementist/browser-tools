@@ -1,0 +1,17 @@
+{
+  "name": "Task Board",
+  "short_name": "Task Board",
+  "description": "A to-do list and board that stays on your computer.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

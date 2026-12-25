@@ -33,7 +33,7 @@ const page = (t, root) => {
 <meta name="description" content="${esc(about)}">
 <meta name="theme-color" content="#bfe0ff">
 <link rel="icon" href="${t ? "icon.webp" : `${root}assets/logo/mark.svg`}" type="image/${t ? "webp" : "svg+xml"}">
-<!-- SITE:START --><link rel="stylesheet" href="${root}workshop/foot.css">${t ? "" : '<link rel="manifest" href="workshop.webmanifest">'}<!-- SITE:END -->
+<!-- SITE:START --><link rel="stylesheet" href="${root}workshop/foot.css"><link rel="manifest" href="${t ? "app" : "workshop"}.webmanifest"><script src="${root}workshop/app.js"></script><!-- SITE:END -->
 <link rel="stylesheet" href="${root}workshop/shop.css">
 </head>
 <body data-root="${root}"${t ? ` data-tool="${t.id}"` : ""} data-title="The workshop: free tools that run on your computer">
@@ -118,8 +118,8 @@ ${tools.filter((x) => x.room === r.id).map((x) => `        ${item(x, root)}`).jo
     <h2 id="own-title">Use it here, or take it home</h2>
     <div class="ways">
       <div><img src="${root}assets/img/otto-wave.webp" width="774" height="848" alt="Otto waving" loading="lazy"><h3>In your browser</h3><p>Open a tool and use it. There’s nothing to install and nothing to sign up for.</p></div>
-      <div><img src="${root}assets/img/otto-builder.webp" width="738" height="913" alt="Otto building something" loading="lazy"><h3>On your computer</h3><p>Every tool has a download button. You get a small folder that works with no internet.</p></div>
-      <div><img src="${root}assets/img/otto-code.webp" width="842" height="716" alt="Otto holding two curly braces" loading="lazy"><h3>Built by your AI agent</h3><p>Copy a tool’s code into Claude Code or Codex. Ask for a desktop app, in our design or yours.</p></div>
+      <div><img src="${root}assets/img/otto-builder.webp" width="738" height="913" alt="Otto building something" loading="lazy"><h3>On your computer</h3><p>Every tool has a download button. It becomes an app with its own icon and window, on Windows or Mac. It opens from our site, and works with no internet too.</p></div>
+      <div><img src="${root}assets/img/otto-code.webp" width="842" height="716" alt="Otto holding two curly braces" loading="lazy"><h3>Built by your AI agent</h3><p>Copy a tool’s code into Claude Code or Codex. It checks your computer, picks the simplest setup and puts the tool on your desktop, in our design or yours.</p></div>
     </div>
     <p class="small">Free to use, change and share, at home or at work. Just don’t sell it.</p>
   </div>
@@ -180,6 +180,8 @@ const write = (p, s) => { if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !=
 write(at("tools", "index.html"), page(null, "../"));
 for (const t of tools) {
   need(fs.existsSync(at("tools", t.id, "icon.webp")), `${t.id} has no icon.webp`);
+  // Lets the browser add this one tool to the computer, with its own icon and window.
+  write(at("tools", t.id, "app.webmanifest"), JSON.stringify({ name: t.name, short_name: t.name, description: t.line, start_url: "index.html", scope: "./", display: "standalone", background_color: "#bfe0ff", theme_color: "#bfe0ff", icons: [{ src: "icon.webp", sizes: "320x320", type: "image/webp" }] }, null, 2) + "\n");
   if (t.own) continue;
   need(fs.existsSync(at("tools", t.id, "tool.js")), `${t.id} has no tool.js`);
   write(at("tools", t.id, "index.html"), page(t, "../../"));
@@ -196,11 +198,11 @@ write(at("tools", "workshop.webmanifest"), JSON.stringify({ name: "Otto’s work
 /* ---- Works with no internet after the first visit ---- */
 const list = [];
 for (const f of fs.readdirSync(at("workshop", "vendor"))) if (f.endsWith(".js")) list.push(`../workshop/vendor/${f}`);
-for (const f of ["shop.css", "foot.css", "shop.js", "foot.js", "kit.js", "list.js", "samples.js"]) list.push(`../workshop/${f}`);
+for (const f of ["shop.css", "foot.css", "shop.js", "app.js", "foot.js", "kit.js", "list.js", "samples.js"]) list.push(`../workshop/${f}`);
 for (const f of ["Gabarito.woff2", "Onest.woff2"]) list.push(`../assets/fonts/${f}`);
 for (const f of ["otto-lid", "otto-body", "otto-closed", "otto-wave", "otto-builder", "otto-code"]) list.push(`../assets/img/${f}.webp`);
 list.push("../assets/logo/wordmark.svg", "../assets/logo/mark.svg", "index.html", "./", "workshop.webmanifest");
-for (const t of tools) list.push(`${t.id}/index.html`, `${t.id}/icon.webp`, ...(t.own ? [] : [`${t.id}/tool.js`]));
+for (const t of tools) list.push(`${t.id}/index.html`, `${t.id}/icon.webp`, `${t.id}/app.webmanifest`, ...(t.own ? [] : [`${t.id}/tool.js`]));
 let sum = 0;
 for (const f of list) if (f !== "./") for (const b of fs.readFileSync(at("tools", f))) sum = (sum * 31 + b) >>> 0;
 write(at("tools", "offline.js"), `// Written by make-tools.js. Keeps a copy of the workshop on your computer, so it opens with no internet.\nconst BOX = "workshop-${sum.toString(36)}";\nconst FILES = ${JSON.stringify(list, null, 1)};\nself.addEventListener("install", (e) => e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));\nself.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("workshop-") && x !== BOX).map((x) => caches.delete(x)))).then(() => self.clients.claim())));\nself.addEventListener("fetch", (e) => {\n  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;\n  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));\n});\n`);

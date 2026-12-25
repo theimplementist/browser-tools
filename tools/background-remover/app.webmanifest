@@ -1,0 +1,17 @@
+{
+  "name": "Plain Background Remover",
+  "short_name": "Plain Background Remover",
+  "description": "Rubs out plain backgrounds, green screens and the paper behind a signature.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

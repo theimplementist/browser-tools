@@ -1,0 +1,17 @@
+{
+  "name": "Image Shrinker",
+  "short_name": "Image Shrinker",
+  "description": "Makes picture files smaller. They look the same.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}
