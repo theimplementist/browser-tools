@@ -1,5 +1,5 @@
 // Written by make-tools.js. Keeps a copy of the workshop on your computer, so it opens with no internet.
-const BOX = "workshop-tpqpmi";
+const BOX = "workshop-sklr9r";
 const FILES = [
  "../workshop/vendor/fflate.js",
  "../workshop/vendor/gifenc.js",

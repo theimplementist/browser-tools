@@ -32,5 +32,5 @@
       } finally { shut(vs); }
     }],
     "loop-video": ["Repeat one clip", { n: ["How many times", 3, { min: 2, max: 50, step: 1 }], sound: ["Keep the sound", true] }, async (o, f, job) => { if (!f[0]) throw new Error("Choose a video first."); const n = Math.round(o.n); const [v] = await open([f[0]]); try { const r = await chain(Array(n).fill(f[0]), Array(n).fill(v), { ...o, size: "first", back: "#000000" }, job, `${base(f[0].name)}-looped.mp4`, f.length > 1 ? "Only the first clip was used." : ""); r.stats[0] = ["Times", n]; return r; } finally { shut([v]); } }],
-  }, { ask: "What do you want to do?", noFile: "Choose your videos" });
+  }, { ask: "What do you want to do?", noFile: "Choose your videos", sample: ["video", "video"] });
 })();

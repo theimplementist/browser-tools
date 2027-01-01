@@ -26,5 +26,5 @@
     "burn-subtitles-into-video": ["Burn in SRT subtitles", { t: ["Paste your SRT here", "1\n00:00:00,000 --> 00:00:01,000\nThis is a mug.\n\n2\n00:00:01,000 --> 00:00:03,000\nIt holds tea.\n", { rows: 9 }], ...LOOK }, (o, f, job) => burn(f, o, job, () => cues(o.t))],
     "add-caption-to-video": ["One caption", { t: ["Words", "Wait for it"], from: ["Show from, in seconds", 0, { min: 0, step: 0.1 }], to: ["Hide at, in seconds (0 for the end)", 0, { min: 0, step: 0.1 }], ...LOOK }, (o, f, job) => { if (!o.t.trim()) throw new Error("Type a caption first."); if (o.to && o.to <= o.from) throw new Error("The caption has to hide after it shows."); return burn(f, o, job, () => [{ from: o.from, to: o.to || Infinity, say: o.t }]); }],
     "captions-from-text": ["Lines, shared out evenly", { t: ["One caption on each line", "First, a mug.\nThen, some tea.\n", { rows: 6 }], ...LOOK }, (o, f, job) => { const ls = o.t.split("\n").map((l) => l.trim()).filter(Boolean); if (!ls.length) throw new Error("Type at least one line."); return burn(f, o, job, (d) => ls.map((say, i) => ({ from: (d * i) / ls.length, to: i === ls.length - 1 ? Infinity : (d * (i + 1)) / ls.length, say }))); }],
-  }, { ask: "Add", noFile: "Choose a video" });
+  }, { ask: "Add", noFile: "Choose a video", sample: "video" });
 })();
