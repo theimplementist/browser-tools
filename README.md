@@ -1,6 +1,6 @@
 # Otto's workshop
 
-178 small tools that run in your browser. Shrink a photo, sign a PDF, trim a video, tidy some JSON, make an invoice.
+178 small tools that run in your browser, with the whole design. Try them at [theopensourced.com](https://theopensourced.com). Shrink a photo, sign a PDF, trim a video, tidy some JSON, make an invoice.
 
 No account, no subscription, no upload, no watermark, no daily limit. Your files stay on your computer, and it works with the Wi-Fi off. Only Request Maker needs the internet, to send the web requests you write.
 
@@ -235,6 +235,8 @@ Plain HTML, CSS and JavaScript. No build step and no framework.
 | `workshop/list.js` | The list of tools, and the words people search for |
 | `workshop/vendor/` | Other people's libraries, each with its licence |
 | `workshop/tests/` | The tests |
+| `design/` | The homepage, and `DESIGN.md`, the guide to our colours, type, motion and words |
+| `assets/` | Otto, the logo, the fonts, the films and the pictures |
 
 ## Test it
 
@@ -245,6 +247,10 @@ node workshop/tests/run.js
 ```
 
 It opens every tool, works on real files, opens what comes out, presses every control, checks five screen sizes, and fails if anything is sent anywhere.
+
+## How we pay for it
+
+We fund this ourselves. Our paid app is [OwnCaptions](https://owncaptions.com), which puts captions on your videos for one payment. What it earns helps us make bigger paid tools free, or yours for one payment. Nothing here depends on buying it.
 
 ## What you can do with it
 

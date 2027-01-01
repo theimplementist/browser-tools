@@ -10,8 +10,8 @@
 (() => {
   const t = (id, name, line, o) => ({ id, name, line, takes: [], libs: [], jokes: [], ...o, covers: (o.covers || "").split(" ").filter(Boolean) });
   window.Shelf = {
-    // The free Whop community, where people get the code. Every tool links to it. The homepage has the same address.
-    community: "https://whop.com/checkout/plan_9xGYaBs0rxkJW",
+    // The public GitHub repo, where people get the code. Every tool links to it. The homepage has the same address.
+    code: "https://github.com/theimplementist/browser-tools",
     // How an AI agent sets a tool up. Goes into AGENTS.md in the tools repo.
     setup: [
       "Look at this computer before you choose anything: the system and its version, the browsers it has, and what comes built in. Only look. Don't change settings.",

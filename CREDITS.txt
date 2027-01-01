@@ -33,6 +33,8 @@ CODE
 
 Written for The Open Sourced.
 It is ours, and LICENSE.txt covers it.
+The homepage uses no outside code libraries.
+
 Some tools in the workshop are built on other people's libraries. Each one is
 credited in that tool's own CREDITS.txt, in tools/<name>/, and the full
 licences are in workshop/vendor/licenses/.

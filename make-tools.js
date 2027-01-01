@@ -68,7 +68,7 @@ const story = (t, root, j) => {
     <h3>Questions people ask</h3>
     <dl class="asked">${qa.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join("")}</dl>` : ""}
     <h3>Make it yours</h3>
-    <p>Use it here or add it to your computer as an app. To build your own with an AI agent such as Claude Code or Codex, <a href="${window.Shelf.community}">get the code from our free Whop community</a>. You can use and change the code at home or at work. Just don’t sell it. <a href="${root}tools/${t.id}/LICENSE.txt">Read the licence</a>.</p>${j || more.length ? `
+    <p>Use it here or add it to your computer as an app. To build your own with an AI agent such as Claude Code or Codex, <a href="${window.Shelf.code}">get the code from GitHub</a>. You can use and change the code at home or at work. Just don’t sell it. <a href="${root}tools/${t.id}/LICENSE.txt">Read the licence</a>.</p>${j || more.length ? `
     <h3>Ready for one job</h3>
     <ul class="near">${[...(j ? [[t.id, 0, 0, 0, `Everything ${t.name} does`]] : []), ...more].map((x) => `<li><a href="${root}tools/${x[0]}/index.html">${esc(x[4])}</a></li>`).join("")}</ul>` : ""}
     <h3>Tools next to it</h3>
@@ -193,7 +193,7 @@ ${tools.filter((x) => x.room === r.id).map((x) => `        ${item(x, root)}`).jo
     <div class="ways">
       <div><img src="${root}assets/img/otto-wave.webp" width="774" height="848" alt="Otto waving" loading="lazy"><h3>In your browser</h3><p>Open a tool and use it. There’s nothing to install and nothing to sign up for.</p></div>
       <div><img src="${root}assets/img/otto-builder.webp" width="738" height="913" alt="Otto building something" loading="lazy"><h3>On your computer</h3><p>Every tool has a download button. It becomes an app with its own icon and window, on Windows or Mac. It opens from our site, and works with no internet too.</p></div>
-      <div><img src="${root}assets/img/otto-code.webp" width="842" height="716" alt="Otto holding two curly braces" loading="lazy"><h3>Built by your AI agent</h3><p>${web ? `Get the code from our <a href="${window.Shelf.community}">free Whop community</a> and give it to Claude Code or Codex.` : "Give this folder to Claude Code or Codex."} It checks your computer, picks the simplest setup and puts the tool on your desktop, in our design or yours.</p></div>
+      <div><img src="${root}assets/img/otto-code.webp" width="842" height="716" alt="Otto holding two curly braces" loading="lazy"><h3>Built by your AI agent</h3><p>${web ? `Get the code from <a href="${window.Shelf.code}">GitHub</a> and give it to Claude Code or Codex.` : "Give this folder to Claude Code or Codex."} It checks your computer, picks the simplest setup and puts the tool on your desktop, in our design or yours.</p></div>
     </div>
     <p class="small">Free to use, change and share, at home or at work. Just don’t sell it.</p>
   </div>
@@ -337,7 +337,7 @@ write(at("tools", "workshop.webmanifest"), JSON.stringify({ name: "Otto’s work
 if (web) {
   const pages = [`${SITE}/`, where(), ...tools.map(where), ...extra, ...["privacy", "terms", "cookies", "disclaimer"].map((p) => `${SITE}/${p}`)];
   write(at("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-  write(at("llms.txt"), `# The Open Sourced\n\n> ${tools.length} free tools for pictures, PDFs, sound, video, words, code and everyday jobs. They run in your browser, with no account and no monthly plan. The code can be used and changed, at home or at work, but not sold (MIT with the Commons Clause).\n\nEach tool can be used on its page, added to a computer as an app, or built on your own computer by an AI agent, using the code from the free Whop community at ${window.Shelf.community}. The website is ${SITE}.\n\n${rooms.map((r) => `## ${r.name}\n\n${tools.filter((t) => t.room === r.id).map((t) => `- [${t.name}](${where(t)}): ${t.find}. ${t.line} ${privacy(t)}`).join("\n")}`).join("\n\n")}\n\n## Pages for one job\n\nEach opens a tool already set up for that job.\n\n${J.map((j) => `- [${j[3]}](${SITE}/tools/${j[0]}/): ${j[5]}`).join("\n")}\n\n## Rooms\n\n${Object.values(R).map((r) => `- [${r[1]}](${SITE}/tools/${r[0]}/)`).join("\n")}\n`);
+  write(at("llms.txt"), `# The Open Sourced\n\n> ${tools.length} free tools for pictures, PDFs, sound, video, words, code and everyday jobs. They run in your browser, with no account and no monthly plan. The code can be used and changed, at home or at work, but not sold (MIT with the Commons Clause).\n\nEach tool can be used on its page, added to a computer as an app, or built on your own computer by an AI agent, using the code from our public GitHub repo at ${window.Shelf.code}. The website is ${SITE}.\n\n${rooms.map((r) => `## ${r.name}\n\n${tools.filter((t) => t.room === r.id).map((t) => `- [${t.name}](${where(t)}): ${t.find}. ${t.line} ${privacy(t)}`).join("\n")}`).join("\n\n")}\n\n## Pages for one job\n\nEach opens a tool already set up for that job.\n\n${J.map((j) => `- [${j[3]}](${SITE}/tools/${j[0]}/): ${j[5]}`).join("\n")}\n\n## Rooms\n\n${Object.values(R).map((r) => `- [${r[1]}](${SITE}/tools/${r[0]}/)`).join("\n")}\n`);
 }
 
 /* ---- Works with no internet after the first visit ---- */

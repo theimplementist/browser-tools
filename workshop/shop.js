@@ -630,7 +630,7 @@
         el("div", {}, el("h3", {}, "Run it on your computer"), el("p", {}, only ? (t.fetches ? `That’s this copy. ${t.fetches}` : "That’s this copy. It works with no internet at all.") : inApp ? "That’s this app. It works with no internet too." : "Get it as an app, with its own icon and window. It opens from our site, on Windows or Mac, and works with no internet too.", t.fetches ? ` ${t.fetches}` : ""), only || inApp || !window.GetApp || location.protocol === "file:" ? "" : el("div", { class: "get" }, app)),
         copied
           ? el("div", {}, el("h3", {}, "Give it to your AI agent"), el("p", {}, "You have the code. Give this folder to Claude Code or Codex and ask it to put the tool on your desktop, in our design or yours."))
-          : el("div", {}, el("h3", {}, "Build it with your AI agent"), el("p", {}, "Get the code from our free Whop community. Claude Code or Codex turns it into your own app, in our design or yours."), el("a", { class: "btn btn-agent", href: window.Shelf.community, target: "_blank", rel: "noopener" }, "Get the code free"))),
+          : el("div", {}, el("h3", {}, "Build it with your AI agent"), el("p", {}, "Get the code from GitHub, with the design. Claude Code or Codex turns it into your own app, in our design or yours."), el("a", { class: "btn btn-agent", href: window.Shelf.code, target: "_blank", rel: "noopener" }, "Get the code free"))),
       el("p", { class: "small" }, "Free to use, change and share. Just don’t sell it. ", el("a", { href: `${ROOT}tools/${t.id}/LICENSE.txt` }, "Licence"), " and ", el("a", { href: `${ROOT}tools/${t.id}/CREDITS.txt` }, "Credits"), t.libs.length ? ". This tool is built on other people’s work, and they’re all listed there." : ""));
   };
 

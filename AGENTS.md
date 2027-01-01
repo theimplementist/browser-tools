@@ -27,6 +27,10 @@ Add `data-only="<name>"` to the `<body>` tag of the tool's page to hide the link
 
 Tools that remember things keep them in that browser on that computer, so always open the tool the same way, from the same place.
 
+## Using the design
+
+`design/DESIGN.md` is the guide: colours, type, motion, Otto and words. `design/index.html` is the real homepage, and its styles are in `design/styles.css`. The tools’ own styles are in `workshop/shop.css`. If they want their own design, change the values in `:root` first.
+
 ## How a tool is written
 
 `tools/<name>/tool.js` calls `Workshop.tool("<name>", { ... })`:
