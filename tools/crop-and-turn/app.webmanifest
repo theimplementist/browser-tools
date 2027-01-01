@@ -1,7 +1,7 @@
 {
   "name": "Crop and Turn",
   "short_name": "Crop and Turn",
-  "description": "Crop, rotate, flip, round the corners or cut a circle.",
+  "description": "Crop, turn, skew, tile, add space or cut a circle or star.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

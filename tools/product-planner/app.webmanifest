@@ -1,0 +1,17 @@
+{
+  "name": "Product Planner",
+  "short_name": "Product Planner",
+  "description": "Decide what to build next, and write it down.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

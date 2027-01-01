@@ -13,6 +13,13 @@ OTHER PEOPLE'S CODE
 
 It stays under its own licence. Ours does not cover it.
 
+Name:     gifenc 1.0.3
+By:       Copyright (c) 2017 Matt DesLauriers
+Source:   https://github.com/mattdesl/gifenc
+Licence:  MIT, full text in ../../workshop/vendor/licenses/gifenc.txt
+Used for: making GIFs
+Changed:  yes. Wrapped so it works from a plain script tag
+
 Name:     fflate 0.8.4
 By:       Copyright (c) 2026 Arjun Barrett
 Source:   https://github.com/101arrowz/fflate

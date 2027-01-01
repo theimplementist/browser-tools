@@ -1,0 +1,17 @@
+{
+  "name": "Font Previewer",
+  "short_name": "Font Previewer",
+  "description": "Shows your words in fonts you have, or in a font file you open.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

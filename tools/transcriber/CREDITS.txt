@@ -1,0 +1,82 @@
+CREDITS: TRANSCRIBER
+
+Thank you to the people whose work helped make this tool.
+
+
+OUR CODE
+
+Written for The Open Sourced.
+It is ours, and LICENSE.txt covers it.
+
+
+OTHER PEOPLE'S CODE
+
+It stays under its own licence. Ours does not cover it.
+
+Name:     TinyASR, the engine, its language packs, tinypar and tinylid
+By:       Telegram and the TinyASR authors. The Uzbek pack was made with kotib.ai
+Source:   https://github.com/dkaraush/tinyasr
+Licence:  Apache-2.0, full text in ../../workshop/vendor/licenses/tinyasr.txt
+Used for: turning talking into words, finding paragraphs and working out the language
+Changed:  no. The engine is saved as text, so it loads from a folder too. The language packs are
+          fetched from https://huggingface.co/TelegramMessenger/TinyASR when you need them
+
+Name:     YODAS v3, the recordings most of the language packs learned from
+By:       ESPnet
+Source:   https://huggingface.co/datasets/espnet/yodas3
+Licence:  CC-BY-3.0, https://creativecommons.org/licenses/by/3.0/
+Used for: teaching TinyASR. None of the recordings are in this tool
+Changed:  yes, by the TinyASR authors, into language packs
+
+Name:     Silero VAD
+By:       Copyright (c) 2020-present Silero Team
+Source:   https://github.com/snakers4/silero-vad
+Licence:  MIT, full text in ../../workshop/vendor/licenses/silero-vad.txt
+Used for: telling talking from silence
+Changed:  saved as text, so it loads from a folder too
+
+Name:     Whisper tiny, the listening half
+By:       Copyright (c) 2022 OpenAI
+Source:   https://github.com/openai/whisper
+Licence:  MIT, full text in ../../workshop/vendor/licenses/whisper.txt
+Used for: working out the language, inside tinylid. It doesn’t write any of the words
+Changed:  yes, by the TinyASR authors, into tinylid
+
+Name:     The Fox and the Grapes, from Aesop’s Fables, Volume 1
+By:       read by Joplin James for LibriVox
+Source:   https://archive.org/details/aesop_fables_volume_one_librivox
+Licence:  public domain
+Used for: the sample recording
+Changed:  yes. Cut to the story and saved smaller
+
+Name:     fflate 0.8.4
+By:       Copyright (c) 2026 Arjun Barrett
+Source:   https://github.com/101arrowz/fflate
+Licence:  MIT, full text in ../../workshop/vendor/licenses/fflate.txt
+Used for: ZIP files
+Changed:  no, apart from a note at the top
+
+
+FONTS
+
+Name:     Gabarito
+By:       Naipe Foundry, Leandro Assis, Álvaro Franca and Felipe Casaprima
+          Copyright 2023 The Gabarito Project Authors
+Source:   https://github.com/naipefoundry/gabarito
+Licence:  OFL-1.1, full text in ../../assets/fonts/Gabarito-OFL.txt
+Used for: headings and buttons
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+Name:     Onest
+By:       Dmitri Voloshin and Andrey Kudryavtsev
+          Copyright 2021 The Onest Project Authors
+Source:   https://github.com/simpals/onest
+Licence:  OFL-1.1, full text in ../../assets/fonts/Onest-OFL.txt
+Used for: all other text
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+
+PICTURES
+
+Otto, the logo, the icon and the sample photo are ours, and LICENSE.txt covers
+them.

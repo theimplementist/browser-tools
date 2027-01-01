@@ -1,7 +1,7 @@
 {
   "name": "Picture Colours",
   "short_name": "Picture Colours",
-  "description": "Pulls the main colours out of any picture.",
+  "description": "Pulls the main colours out of a picture, or any one pixel.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

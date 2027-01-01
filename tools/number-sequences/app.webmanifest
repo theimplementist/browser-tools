@@ -1,0 +1,17 @@
+{
+  "name": "Number Sequences",
+  "short_name": "Number Sequences",
+  "description": "Primes, factors, Fibonacci and the next number in a row.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

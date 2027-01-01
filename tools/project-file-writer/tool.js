@@ -1,0 +1,16 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+(() => {
+  const { multi, out, file, many } = Kit;
+  const G = { node: "node_modules/\ndist/\n.env\n.env.*\n!.env.example\nnpm-debug.log*\ncoverage/", python: "__pycache__/\n*.py[cod]\n.venv/\n.env\n.pytest_cache/\ndist/\n*.egg-info/", web: "dist/\n.cache/\n.env", java: "target/\nbuild/\n*.class\n.gradle/", go: "bin/\n*.test\n*.out\nvendor/", rust: "target/\n**/*.rs.bk" };
+  multi("project-file-writer", {
+    "readme-generator": ["README", { n: ["Project", "tiny-mug"], d: ["What it does", "Counts how many mugs fit in a pocket."], i: ["How to install", "npm install tiny-mug"], u: ["Example", "tiny-mug --pocket coat"], f: ["What it can do", "Works offline\nNo account\n"], l: ["Licence", "MIT"] }, (o) => out.text(`# ${o.n}\n\n${o.d}\n\n## Install\n\n\`\`\`sh\n${o.i}\n\`\`\`\n\n## Use\n\n\`\`\`sh\n${o.u}\n\`\`\`\n\n## What it does\n\n${o.f.split("\n").filter(Boolean).map((x) => `- ${x}`).join("\n")}\n\n## Help out\n\nFound a bug? Open an issue. Want to fix it? Send a pull request.\n\n## Licence\n\n${o.l}\n`, "README.md")],
+    "gitignore-generator": [".gitignore", { k: ["Made with", "node", [["node", "Node"], ["python", "Python"], ["web", "Plain web"], ["java", "Java"], ["go", "Go"], ["rust", "Rust"]]], os: ["Ignore computer clutter", true], ed: ["Ignore editor settings", true] }, (o) => ({ ...out.text(`${G[o.k]}\n${o.os ? "\n# Computer clutter\n.DS_Store\nThumbs.db\n" : ""}${o.ed ? "\n# Editors\n.vscode/\n.idea/\n*.swp\n" : ""}`, ".gitignore"), mono: true })],
+    "editorconfig-generator": [".editorconfig", { s: ["Indent with", "space", [["space", "Spaces"], ["tab", "Tabs"]]], n: ["Size", 2, { min: 1, max: 8 }] }, (o) => out.text(`root = true\n\n[*]\ncharset = utf-8\nend_of_line = lf\nindent_style = ${o.s}\nindent_size = ${o.n}\ninsert_final_newline = true\ntrim_trailing_whitespace = true\n\n[*.md]\ntrim_trailing_whitespace = false\n`, ".editorconfig")],
+    "dockerfile-generator": ["Dockerfile", { k: ["For", "node", [["node", "Node"], ["python", "Python"], ["web", "Plain web pages"]]], v: ["Version", "22"], p: ["Port", 3000], c: ["Start file", "server.js"] }, (o) => ({ ...out.text(o.k === "node" ? `FROM node:${o.v}-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nUSER node\nEXPOSE ${o.p}\nCMD ["node", ${JSON.stringify(o.c)}]\n` : o.k === "python" ? `FROM python:${o.v}-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nRUN useradd app\nUSER app\nEXPOSE ${o.p}\nCMD ["python", ${JSON.stringify(o.c)}]\n` : "FROM nginx:alpine\nCOPY . /usr/share/nginx/html\nEXPOSE 80\n", "Dockerfile"), mono: true, note: "Check that the version still gets updates." })],
+    "contributing-guide": ["CONTRIBUTING", { n: ["Project", "tiny-mug"], t: ["Test command", "npm test"] }, (o) => out.text(`# Helping with ${o.n}\n\nThank you for wanting to help.\n\n1. Open an issue first if it’s a big change.\n2. Make a branch.\n3. Run \`${o.t}\` and make sure it passes.\n4. Say what you changed and why.\n\nBe kind. We were all new once.\n`, "CONTRIBUTING.md")],
+  }, { ask: "Write a" });
+})();

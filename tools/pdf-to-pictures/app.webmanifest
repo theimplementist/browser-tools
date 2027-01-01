@@ -1,7 +1,7 @@
 {
   "name": "PDF to Pictures",
   "short_name": "PDF to Pictures",
-  "description": "Every page as a JPG, PNG or WebP.",
+  "description": "Every page as a picture, or just the pictures inside.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

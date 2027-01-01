@@ -1,7 +1,7 @@
 {
   "name": "PDF Shrinker",
   "short_name": "PDF Shrinker",
-  "description": "Shrinks the pictures inside. The words stay sharp.",
+  "description": "Shrinks the pictures inside, or fits a size you type.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

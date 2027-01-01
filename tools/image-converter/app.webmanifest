@@ -1,7 +1,7 @@
 {
   "name": "Image Converter",
   "short_name": "Image Converter",
-  "description": "Turns pictures into JPG, PNG, WebP, ICO, BMP or text code.",
+  "description": "Turns pictures into JPG, PNG, WebP, AVIF, GIF or text code. Opens HEIC too.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,0 +1,17 @@
+{
+  "name": "Startup Numbers",
+  "short_name": "Startup Numbers",
+  "description": "Runway, MRR, churn and the rest, with the sums shown.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

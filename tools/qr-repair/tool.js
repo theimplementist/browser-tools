@@ -1,0 +1,37 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+(() => {
+  const { multi, out, svg, pic, pixels, canvas, pen, picture, draw, need, clamp, pause, size, copy } = Kit;
+  const code = async (t, level = "M") => { await need("qrcode"); qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"]; const q = qrcode(0, level); try { q.addData(t); q.make(); } catch { throw new Error("That’s too much to fit in one QR code."); } return q; };
+  const plain = (q, s, dark = "#000000", light = "#ffffff") => { const n = q.getModuleCount(); const c = canvas((n + 8) * s, (n + 8) * s); const x = pen(c); x.fillStyle = light; x.fillRect(0, 0, c.width, c.height); x.fillStyle = dark; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + 4) * s, (r + 4) * s, s, s); return c; };
+  const poorly = async () => { const c = plain(await code("https://example.com/mug"), 6, "#c9c9c9", "#8f8f8f"); const n = canvas(c.width, c.height); const x = pen(n); x.filter = "blur(1.5px)"; x.drawImage(c, 0, 0); return n; };
+  const input = async (f) => (f[0] ? pic(f, 1400) : poorly());
+  // Grey copy at one size, stretched so the darkest part is black and the lightest is white.
+  const grey = (c, k) => { const w = Math.max(1, Math.round(c.width * k)); const h = Math.max(1, Math.round(c.height * k)); const n = canvas(w, h); const x = pen(n); x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h); x.drawImage(c, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data; const g = new Float32Array(w * h); const hist = new Uint32Array(256); for (let i = 0; i < g.length; i++) { g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; hist[Math.round(g[i])]++; } const edge = (part) => { let s = 0; for (let v = 0; v < 256; v++) { s += hist[v]; if (s >= g.length * part) return v; } return 255; }; const lo = edge(0.02); const hi = Math.max(lo + 1, edge(0.98)); for (let i = 0; i < g.length; i++) g[i] = clamp(((g[i] - lo) / (hi - lo)) * 255, 0, 255); return { g, w, h }; };
+  const middle = (g) => { const hist = new Uint32Array(256); let sum = 0; for (const v of g) { hist[v | 0]++; sum += v | 0; } let wb = 0; let sb = 0; let best = -1; let at = 128; for (let t = 0; t < 256; t++) { wb += hist[t]; if (!wb) continue; const wf = g.length - wb; if (!wf) break; sb += t * hist[t]; const v = wb * wf * (sb / wb - (sum - sb) / wf) ** 2; if (v > best) { best = v; at = t; } } return at + 1; };
+  const near = ({ g, w, h }) => { const S = new Float64Array((w + 1) * (h + 1)); for (let y = 0; y < h; y++) { let r = 0; for (let x = 0; x < w; x++) { r += g[y * w + x]; S[(y + 1) * (w + 1) + x + 1] = S[y * (w + 1) + x + 1] + r; } } const k = Math.max(6, Math.round(Math.min(w, h) / 10)); return g.map((v, i) => { const x = i % w; const y = (i / w) | 0; const a = Math.max(0, x - k); const b = Math.min(w, x + k + 1); const c = Math.max(0, y - k); const d = Math.min(h, y + k + 1); const m = (S[d * (w + 1) + b] - S[c * (w + 1) + b] - S[d * (w + 1) + a] + S[c * (w + 1) + a]) / ((b - a) * (d - c)); return v < m ? 0 : 255; }); };
+  // jsQR needs a pale edge round the code, so every try gets one.
+  const look = (g, w, h, flip) => { const p = Math.max(8, Math.round(Math.min(w, h) * 0.08)); const W = w + p * 2; const H = h + p * 2; const d = new Uint8ClampedArray(W * H * 4).fill(255); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = flip ? 255 - g[y * w + x] : g[y * w + x]; const i = ((y + p) * W + x + p) * 4; d[i] = d[i + 1] = d[i + 2] = v; } const r = jsQR(d, W, H, { inversionAttempts: "dontInvert" }); return r?.data ? r.data : null; };
+  const asIs = async (c) => { await need("jsqr"); const n = draw(c); const d = pen(n).getImageData(0, 0, n.width, n.height); return jsQR(d.data, d.width, d.height, { inversionAttempts: "dontInvert" })?.data || null; };
+  const rescue = async (c, job) => {
+    await need("jsqr"); const plainly = await asIs(c); if (plainly) return { say: plainly, how: "Nothing. It scans as it is" }; const long = Math.max(c.width, c.height);
+    for (const k of [...new Set([Math.min(1, 700 / long), Math.min(3, 1000 / long), 350 / long, Math.min(4, 1400 / long)].map((x) => +x.toFixed(2)))].filter((x) => x > 0)) {
+      const s = grey(c, k); const cut = middle(s.g); const ways = [["more contrast", () => s.g], ["pure black and white", () => s.g.map((v) => (v < cut ? 0 : 255))], ["evening out the light", () => near(s)], ["a darker cut", () => s.g.map((v) => (v < cut * 0.7 ? 0 : 255))], ["a lighter cut", () => s.g.map((v) => (v < cut + (255 - cut) * 0.3 ? 0 : 255))]];
+      for (const [name, fn] of ways) { const g = fn(); for (const flip of [false, true]) { job?.check?.(); const say = look(g, s.w, s.h, flip); if (say) return { say, how: `${name[0].toUpperCase()}${name.slice(1)}${flip ? ", with light and dark swapped" : ""}` }; } await pause(); }
+    }
+    throw new Error("No luck reading that one. Try a closer, straighter photo with the whole code in it.");
+  };
+  const WARN = "Check where it leads before you visit it.";
+  multi("qr-repair", {
+    "clean-up-qr-code": ["Draw a clean copy", { level: ["Survives damage", "M", [["L", "A little"], ["M", "Some"], ["Q", "More"], ["H", "Most"]]] }, async (o, f, job) => { const r = await rescue(await input(f), job); const q = await code(r.say, o.level); const n = q.getModuleCount(); let d = ""; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${(x + 4) * 10} ${(y + 4) * 10}h10v10h-10z`; return out.svg(svg((n + 8) * 10, (n + 8) * 10, `<path d="${d}" fill="#000000"/>`), "clean-qr", { copy: r.say, stats: [["Says", r.say], ["What fixed it", r.how]], note: `Drawn fresh from what the old one says. The pattern may look different, but it scans the same. ${WARN}` }); }],
+    "read-blurry-qr-code": ["Just read it", {}, async (o, f, job) => { const r = await rescue(await input(f), job); return { text: r.say, stats: [["What fixed it", r.how]], note: WARN }; }],
+    "qr-code-scan-test": ["Test how well it scans", {}, async (o, f, job) => {
+      const c = await input(f); const { say } = await rescue(c, job); const change = (w, h, filter) => { const n = canvas(w, h); const x = pen(n); x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h); if (filter) x.filter = filter; x.drawImage(c, 0, 0, w, h); return n; }; const small = (s) => { const k = s / Math.max(c.width, c.height); return change(Math.max(1, Math.round(c.width * k)), Math.max(1, Math.round(c.height * k))); }; const soft = Math.max(1, c.width / 150);
+      const tests = [["As it is", c], ["Shrunk to 200 pixels", small(200)], ["Shrunk to 100 pixels", small(100)], ["A bit blurry", change(c.width, c.height, `blur(${soft}px)`)], ["In poor light", change(c.width, c.height, "brightness(.45) contrast(.5)")]]; const rows = []; for (const [name, t] of tests) rows.push([name, (await asIs(t)) === say ? "Scans" : "Doesn’t scan"]); const good = rows.filter((r) => r[1] === "Scans").length;
+      return out.table(["Test", "Result"], rows, { name: "qr-test", stats: [["Passed", `${good} of ${rows.length}`], ["Says", say]], note: good === rows.length ? "A tough little code. Test it with a real phone before you print it." : "Use “Draw a clean copy” to make a stronger one. Test it with a real phone before you print it." });
+    }],
+  }, { ask: "What do you need?", noFile: "Or choose a picture of a QR code" });
+})();

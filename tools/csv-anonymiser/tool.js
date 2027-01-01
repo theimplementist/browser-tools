@@ -1,0 +1,16 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+(() => {
+  const { multi, out, words, table, zip, hex, keep } = Kit;
+  const EG = "name,email,phone,city,spent\nAnn Lee,ann@example.com,555-0100,Leeds,40\nBob Ray,bob@example.com,555-0101,York,25\nAnn Lee,ann@example.com,555-0100,Leeds,15\n"; const F1 = "Alex Sam Jo Kit Max Pat Robin Charlie Drew Frankie".split(" "); const F2 = "Hill Wood Lake Stone Field Marsh Brook Ford Vale Moor".split(" "); const sha = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); const T = { t: ["Table (or choose a CSV)", EG], c: ["Columns to hide", "name, email, phone"] };
+  const go = async (o, f, fn) => { const r = table.read(await words(f, o.t)); const h = r[0]; if (!h?.some(Boolean)) throw new Error("Paste a table first, with names along the top."); const k = o.c.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean); const at = k.map((x) => { const i = h.findIndex((y) => y.trim().toLowerCase() === x); if (i < 0) throw new Error(`There’s no column called “${x}”. You have: ${h.join(", ")}.`); return i; }); if (!at.length) throw new Error("Name at least one column to hide."); const n = await Promise.all(r.slice(1).map(async (row) => Promise.all(row.map((v, i) => (at.includes(i) && v ? fn(v, h[i]) : v))))); return out.table(h, n, { name: "anonymous", note: "Other columns can still give people away, like a rare job in a small town. Look before you share." }); };
+  multi("csv-anonymiser", {
+    "mask-csv-data": ["Cover with stars", { ...T, k: ["Letters to keep", 1, { min: 0, max: 4 }] }, (o, f) => go(o, f, (v) => (v.includes("@") ? `${v.slice(0, o.k)}***@***` : `${v.slice(0, o.k)}${"*".repeat(5)}`))],
+    "hash-csv-data": ["Swap for a code", { ...T, s: ["Secret word", "change me"] }, (o, f) => { if (!o.s) throw new Error("Type a secret word. Without one, the codes can be guessed."); return go(o, f, async (v) => (await sha(`${o.s}|${v}`)).slice(0, 12)); }],
+    "fake-csv-data": ["Swap for made-up people", T, (o, f) => go(o, f, async (v, h) => { const n = parseInt((await sha(v)).slice(0, 8), 16); const a = F1[n % 10]; const b = F2[(n >>> 5) % 10]; return v.includes("@") ? `${a}.${b}${n % 1000}@example.com`.toLowerCase() : /phone|mobile|tel/i.test(h) ? `555-01${String(n % 100).padStart(2, "0")}` : `${a} ${b}`; })],
+    "find-personal-data": ["Find personal data", { t: T.t }, async (o, f) => { const r = table.read(await words(f, o.t)); if (!r[0]?.some(Boolean)) throw new Error("Paste a table first, with names along the top."); const K = [["Email", /^[^@\s]+@[^@\s]+\.\w+$/], ["Card number", /^(\d[ -]?){15,16}$/], ["Phone", /^\+?[\d\s()-]{7,16}$/], ["IP address", /^\d{1,3}(\.\d{1,3}){3}$/], ["Date, maybe a birthday", /^\d{4}-\d\d-\d\d$/]]; return out.table(["Column", "Looks like"], r[0].map((h, i) => { const v = r.slice(1).map((x) => x[i]).filter(Boolean); const m = K.find(([, re]) => v.length && v.filter((x) => re.test(x)).length / v.length > 0.6); return [h, m ? m[0] : /name|address|post ?code|zip|birth|dob|ssn|passport/i.test(h) ? "Personal, by its name" : "Nothing I spotted"]; }), { name: "personal-data" }); }],
+  }, { ask: "How?", noFile: "Or choose a CSV" });
+})();

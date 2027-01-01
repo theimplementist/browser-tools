@@ -1,7 +1,7 @@
 {
   "name": "Barcode Maker",
   "short_name": "Barcode Maker",
-  "description": "Barcodes for products, parcels and shelves.",
+  "description": "Barcodes for products, parcels and shelves. Reads them too.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

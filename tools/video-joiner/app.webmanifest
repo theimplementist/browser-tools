@@ -1,0 +1,17 @@
+{
+  "name": "Video Joiner",
+  "short_name": "Video Joiner",
+  "description": "Put clips end to end, or next to each other.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

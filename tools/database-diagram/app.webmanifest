@@ -1,0 +1,17 @@
+{
+  "name": "Database Diagram",
+  "short_name": "Database Diagram",
+  "description": "Paste your CREATE TABLE lines and see how the tables join up.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

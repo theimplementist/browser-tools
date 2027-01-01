@@ -9,7 +9,11 @@
   const LIBS = {
     "pdf-lib": ["pdf-lib.min.js"], pdfjs: ["pdf.min.js"], fflate: ["fflate.js"], mp4: ["mp4-muxer.js"], gifenc: ["gifenc.js"],
     qrcode: ["qrcode.js"], jsqr: ["jsQR.js"], marked: ["marked.umd.js"], barcode: ["JsBarcode.all.min.js"], upng: ["pako.min.js", "UPNG.js"], yaml: ["js-yaml.js"], sql: ["sql-wasm-inline.js"],
+    // Ours, but only some tools want them, so they load when asked for.
+    reader: ["pdf.min.js", "shared/reader.js"], paper: ["shared/paper.js"], ocr: ["ocr/tesseract-core-simd-lstm.wasm.js", "ocr/eng.js", "shared/ocr.js"], peer: ["shared/peer.js"], hand: [], talk: ["shared/talk.js"],
+    asr: ["shared/asr.js"], "asr-engine": ["asr/engine.js", "asr/helpers.js"], "asr-guess": ["asr/guess.js"],
   };
+  const home = (f) => (f.startsWith("shared/") ? `workshop/${f}` : `workshop/vendor/${f}`);
   const loaded = {};
   const script = (src) => (loaded[src] ||= new Promise((ok, no) => {
     const s = document.createElement("script");
@@ -18,7 +22,9 @@
     s.onerror = () => { delete loaded[src]; s.remove(); no(new Error("Part of this tool didn’t load. Refresh the page and try again.")); };
     document.head.append(s);
   }));
-  const need = async (...names) => { for (const n of names) for (const f of LIBS[n]) await script(`${ROOT}workshop/vendor/${f}`); };
+  const need = async (...names) => { for (const n of names) for (const f of LIBS[n]) await script(ROOT + home(f)); };
+  // Lets one tool run another tool's work, without its page.
+  const borrow = async (id) => { if (!Workshop.specs[id]) await script(`${ROOT}tools/${id}/tool.js`); const s = Workshop.specs[id]; return { ...s, defaults: () => Object.fromEntries((s.options || []).map((p) => [p.id, typeof p.value === "function" ? p.value() : p.value])) }; };
 
   const el = (tag, props = {}, ...kids) => {
     const e = document.createElement(tag);
@@ -496,5 +502,91 @@
   // Keeps something in this browser for a tool that needs to remember. Says false if there was no room.
   const keep = (name) => ({ read() { try { return JSON.parse(localStorage.getItem(`workshop:${name}`)); } catch { return null; } }, write(v) { try { localStorage.setItem(`workshop:${name}`, JSON.stringify(v)); return true; } catch { return false; } } });
 
-  window.Kit = { ROOT, keep, copy, list, need, script, el, pause, clamp, size, clock, base, ext, rename, many, esc, TYPES, canvas, pen, picture, draw, blob, flat, save, bytes, pdf, newPdf, savePdf, pdfView, pageShot, pages, audio, sound, wav, resample, saveSound, canAac, video, seek, film, cutSound, stretch, zip, get, toMd, table, hex, random, upright, ink, typist, embed, pager, cards, order, boxes, strip, wave };
+  window.Kit = { ROOT, home, borrow, keep, copy, list, need, script, el, pause, clamp, size, clock, base, ext, rename, many, esc, TYPES, canvas, pen, picture, draw, blob, flat, save, bytes, pdf, newPdf, savePdf, pdfView, pageShot, pages, audio, sound, wav, resample, saveSound, canAac, video, seek, film, cutSound, stretch, zip, get, toMd, table, hex, random, upright, ink, typist, embed, pager, cards, order, boxes, strip, wave };
+})();
+
+// The many-jobs maker: a tool that is a list of small jobs says only what each one asks for and works out.
+(() => {
+  const { el, esc, canvas, pen, picture, draw, blob, table, list } = Kit;
+  const COLOURS = ["#ff6b1a", "#2f7fc4", "#ffcf33", "#0e1626", "#8fc6f8", "#66748c", "#b8480a", "#7a9b2e"];
+  // [label, starting value, choices or limits] becomes a full option.
+  const option = (job, id, s, by = "what") => {
+    const [label, value, more] = Array.isArray(s) ? s : [id, s]; const { show, ...rest } = more && !Array.isArray(more) ? more : {}; const own = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith(`${job}_`)).map(([k, v]) => [k.slice(job.length + 1), v])); const p = { id: `${job}_${id}`, label, value, show: (o) => o[by] === job && (!show || show(own(o))) };
+    if (Array.isArray(more)) return { ...p, type: "select", of: more.map((x) => (Array.isArray(x) ? x : [x, String(x)])) };
+    const type = typeof value === "number" ? "number" : typeof value === "boolean" ? "toggle" : /^#[\da-f]{6}$/i.test(value) ? "colour" : /^\d{4}-\d\d-\d\d$/.test(value) ? "date" : value.includes("\n") ? "area" : "text";
+    return { ...p, type, ...(type === "area" && { rows: Math.min(12, value.split("\n").length + 1) }), ...rest };
+  };
+  const num = (v, name = "That box") => { if (v == null || v === "" || !Number.isFinite(+v)) throw new Error(`${name} needs a number.`); return +v; };
+  // Every number a job asks for is checked before the job runs, so no job can answer with nonsense.
+  const answer = async (jobs, n, input, o, job, by) => {
+    const [, opts, fn] = jobs[n]; const v = {};
+    for (const [k, s] of Object.entries(opts)) { const p = option(n, k, s, by); if (p.type === "button") continue; let x = o[p.id]; if (!p.show(o)) { v[k] = x; continue; } if (p.type === "number") { x = num(x, p.label); if (p.min != null && x < p.min) throw new Error(`${p.label} can’t be less than ${p.min}.`); if (p.max != null && x > p.max) throw new Error(`${p.label} can’t be more than ${p.max}.`); } else if (p.type === "date" && !x) throw new Error(`${p.label} needs a date.`); v[k] = x; }
+    const r = await fn(v, input, job); return typeof r === "string" ? { text: r } : r;
+  };
+  const multi = (id, jobs, more = {}) => {
+    const names = Object.keys(jobs);
+    Workshop.tool(id, {
+      jobs: Object.fromEntries(names.map((n) => [n, { what: n }])),
+      options: [...(names.length > 1 ? [{ id: "what", type: "select", label: more.ask || "What do you need?", value: names[0], of: names.map((n) => [n, jobs[n][0]]) }] : []), ...names.flatMap((n) => Object.entries(jobs[n][1]).map(([k, s]) => ({ ...option(n, k, s), ...(names.length < 2 && { show: undefined }) })))],
+      ...more,
+      async run(input, o, job) {
+        const n = names.length > 1 ? o.what : names[0]; return answer(jobs, n, input, { ...o, what: n }, job, "what");
+      },
+    });
+  };
+  // Gives a tool that already works some extra jobs. Its own settings step aside while one of them is picked.
+  //   by: the setting that chooses the job, if the tool has one already. main: what to call the tool's first job, if it hasn't.
+  const more = (id, spec, jobs, { by = "what", main = "The usual", ask = "What do you need?", group = "More" } = {}) => {
+    const names = Object.keys(jobs); const mine = (o) => Object.hasOwn(jobs, o[by]); const old = spec.options || []; const has = old.find((p) => p.id === by); const extra = names.map((n) => [n, jobs[n][0], ...(has?.of[0][2] ? [jobs[n][3]?.group || group] : [])]);
+    const picker = has ? { ...has, type: "select", of: [...has.of, ...extra] } : { id: by, type: "select", label: ask, value: "main", of: [["main", main], ...extra] };
+    const sample = spec.example;
+    Workshop.tool(id, {
+      ...spec, ...(by !== "what" && { by }), jobs: { ...Object.fromEntries(Object.entries(spec.jobs || {}).map(([n, x]) => [n, has ? x : { [by]: "main", ...x }])), ...Object.fromEntries(names.map((n) => [n, { [by]: n }])) },
+      ...(sample !== undefined && { sampleFor: (n) => jobs[n]?.[3]?.example ?? (typeof sample === "function" ? sample() : sample), example: () => jobs[Workshop.now?.o?.[by]]?.[3]?.example ?? (typeof sample === "function" ? sample() : sample) }),
+      options: [picker, ...old.filter((p) => p !== has).map((p) => ({ ...p, show: (o) => !mine(o) && (!p.show || p.show(o)) })), ...names.flatMap((n) => Object.entries(jobs[n][1]).map(([k, s]) => option(n, k, s, by)))],
+      run: (input, o, job) => { if (mine(o)) return answer(jobs, o[by], input, o, job, by); if (spec.typed && !input?.length) return { node: el("p", { class: "note" }, "Add a picture to start."), quiet: true }; return spec.run(input, o, job); },
+    });
+  };
+  const file = (text, name, type = "text/plain") => ({ name, blob: new Blob([text], { type }) });
+  const out = {
+    rows: (rows, note, more) => ({ node: list(rows.map(([k, v]) => [k, String(v)])), copy: rows.map(([k, v]) => `${k}: ${v}`).join("\n"), ...(note && { note }), ...more }),
+    text: (text, name, more) => ({ text, ...(name && { files: [file(text, name)], quiet: true }), ...more }),
+    grid: (head, rows) => el("div", { class: "scroll" }, el("table", { class: "grid" }, el("thead", {}, el("tr", {}, head.map((h) => el("th", { scope: "col" }, String(h))))), el("tbody", {}, rows.slice(0, 500).map((r) => el("tr", {}, r.map((c) => el("td", {}, String(c ?? "")))))))),
+    table: (head, rows, more = {}) => ({ node: el("div", {}, more.above || [], out.grid(head, rows), more.below || []), copy: [head, ...rows].map((r) => r.join("\t")).join("\n"), files: [file(table.write([head, ...rows]), `${more.name || "table"}.csv`, "text/csv")], quiet: true, ...(more.stats && { stats: more.stats }), ...(more.note && { note: more.note }) }),
+    art: (svg) => { const d = el("div", { class: "drawn" }); d.innerHTML = svg; return d; },
+    // A drawing, kept as SVG and as a sharp PNG.
+    svg: async (svg, name = "drawing", more = {}) => { const b = new Blob([svg], { type: "image/svg+xml" }); const i = await picture(b); const k = Math.min(2, 8000 / Math.max(i.w, i.h)); return { node: el("div", {}, out.art(svg), more.below || []), files: [{ name: `${name}.png`, blob: await blob(draw(i, i.w * k, i.h * k)) }, { name: `${name}.svg`, blob: b }], quiet: true, ...(more.note && { note: more.note }), ...(more.stats && { stats: more.stats }), ...(more.copy && { copy: more.copy }) }; },
+    pic: async (c, name = "picture.png", more) => ({ files: [{ name, blob: await blob(c) }], ...more }),
+    page: (html, name = "page.html", more) => ({ node: el("iframe", { class: "page-view", sandbox: "", title: "Preview", srcdoc: html }), copy: html, files: [file(html, name, "text/html")], quiet: true, ...more }),
+  };
+  // "Mug, 4, yes" on each line becomes [["Mug", "4", "yes"]].
+  const lines = (t, least = 1, by = ",") => { const rows = String(t).split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.split(by).map((x) => x.trim())); if (!rows.length) throw new Error("Type at least one line."); rows.forEach((r, i) => { if (r.length < least) throw new Error(`Line ${i + 1} needs ${least} parts with “${by}” between them: “${r.join(`${by} `)}”`); }); return rows; };
+  const cash = (n, d = Math.abs(n) >= 1000 || Number.isInteger(n) ? 0 : 2) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+  const pct = (n, d = 1) => `${+(n * 100).toFixed(d)}%`; const tidy = (n, d = 2) => (+n.toFixed(d)).toLocaleString("en-US", { maximumFractionDigits: d });
+  const text = (x, y, s, o = {}) => `<text x="${x}" y="${y}" font-family="Arial, sans-serif" font-size="${o.size || 14}" ${o.bold ? 'font-weight="700"' : ""} text-anchor="${o.at || "start"}" fill="${o.fill || "#0e1626"}"${o.turn ? ` transform="rotate(${o.turn} ${x} ${y})"` : ""}>${esc(s)}</text>`;
+  const svg = (w, h, body, back = "#ffffff") => `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w)}" height="${Math.round(h)}" viewBox="0 0 ${Math.round(w)} ${Math.round(h)}">${back ? `<rect width="100%" height="100%" fill="${back}"/>` : ""}${body}</svg>`;
+  // One chart maker for every tool. type: bar, line, stack or pie. series: [[name, values]].
+  const chart = (type, labels, series, { title = "", w = 760, h = 400, say = (n) => tidy(n, 1) } = {}) => {
+    let b = title ? text(24, 32, title, { size: 18, bold: true }) : ""; const top = title ? 52 : 24;
+    if (type === "pie") {
+      const v = series[0][1].map((x) => Math.max(0, x)); const sum = v.reduce((a, x) => a + x, 0) || 1; const r = (h - top - 30) / 2; const cx = 24 + r; const cy = top + r; let a = -Math.PI / 2;
+      v.forEach((x, i) => { const z = a + (x / sum) * Math.PI * 2; b += x / sum > 0.9999 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${COLOURS[i % 8]}"/>` : `<path d="M${cx} ${cy}L${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}A${r} ${r} 0 ${z - a > Math.PI ? 1 : 0} 1 ${(cx + r * Math.cos(z)).toFixed(2)} ${(cy + r * Math.sin(z)).toFixed(2)}Z" fill="${COLOURS[i % 8]}" stroke="#fff" stroke-width="2"/>`; a = z; if (i < 14) b += `<rect x="${cx + r + 30}" y="${top + i * 24}" width="14" height="14" rx="4" fill="${COLOURS[i % 8]}"/>${text(cx + r + 52, top + 12 + i * 24, `${labels[i]}: ${say(x)} (${pct(x / sum)})`)}`; });
+      return svg(w, h, b);
+    }
+    const all = type === "stack" ? labels.map((_, i) => series.reduce((a, s) => a + s[1][i], 0)) : series.flatMap((s) => s[1]); let hi = Math.max(0, ...all); let lo = Math.min(0, ...all); if (hi === lo) hi = lo + 1; const step = 10 ** Math.floor(Math.log10((hi - lo) / 4)); const jump = [1, 2, 5, 10].map((x) => x * step).find((x) => (hi - lo) / x <= 5); hi = Math.ceil(hi / jump) * jump; lo = Math.floor(lo / jump) * jump;
+    const L = 78; const B = h - (series.length > 1 ? 66 : 42); const y = (v) => B - ((v - lo) / (hi - lo)) * (B - top); const W = (w - L - 20) / labels.length;
+    for (let v = lo; v <= hi + jump / 2; v += jump) b += `<line x1="${L}" x2="${w - 20}" y1="${y(v)}" y2="${y(v)}" stroke="#0e1626" stroke-opacity="${Math.abs(v) < jump / 2 ? 0.6 : 0.12}"/>${text(L - 8, y(v) + 4, say(v), { at: "end", size: 12 })}`;
+    const every = Math.ceil((labels.length * 58) / (w - L)); labels.forEach((l, i) => { if (i % every === 0) b += text(L + W * (i + 0.5), B + 20, String(l).slice(0, Math.max(6, Math.floor((W * every) / 7))), { at: "middle", size: 12 }); });
+    if (type === "line") series.forEach(([, v], k) => { b += `<polyline points="${v.map((x, i) => `${(L + W * (i + 0.5)).toFixed(1)},${y(x).toFixed(1)}`).join(" ")}" fill="none" stroke="${COLOURS[k % 8]}" stroke-width="3" stroke-linejoin="round"/>`; if (v.length < 40) v.forEach((x, i) => { b += `<circle cx="${(L + W * (i + 0.5)).toFixed(1)}" cy="${y(x).toFixed(1)}" r="4" fill="${COLOURS[k % 8]}"/>`; }); });
+    else labels.forEach((_, i) => { let base = 0; series.forEach(([, v], k) => { const n = type === "stack" ? 1 : series.length; const bw = (W * 0.72) / n; const x = L + W * 0.14 + W * i + (type === "stack" ? 0 : k * bw); const a = type === "stack" ? base : 0; const z = a + v[i]; base = z; b += `<rect x="${x.toFixed(1)}" y="${Math.min(y(a), y(z)).toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${Math.max(0.5, Math.abs(y(a) - y(z))).toFixed(1)}" rx="3" fill="${COLOURS[k % 8]}"/>`; }); });
+    if (series.length > 1) { let x = L; for (const [k, [n]] of series.entries()) { b += `<rect x="${x}" y="${h - 28}" width="14" height="14" rx="4" fill="${COLOURS[k % 8]}"/>${text(x + 20, h - 16, n, { size: 13 })}`; x += 44 + String(n).length * 7.5; } }
+    return svg(w, h, b);
+  };
+  // The picture someone gave us, or a drawing of our own to try things on.
+  const ours = () => { const c = canvas(640, 420); const x = pen(c); x.fillStyle = "#bfe0ff"; x.fillRect(0, 0, 640, 420); x.fillStyle = "#ffcf33"; x.beginPath(); x.arc(500, 110, 56, 0, 7); x.fill(); x.fillStyle = "#ff6b1a"; x.beginPath(); x.moveTo(80, 340); x.lineTo(240, 110); x.lineTo(400, 340); x.fill(); x.fillStyle = "#0e1626"; x.fillRect(0, 340, 640, 80); return c; };
+  const pic = async (files, most = 4096) => { if (!files?.[0]) return ours(); const i = await picture(files[0]); const k = Math.min(1, most / Math.max(i.w, i.h)); return draw(i, i.w * k, i.h * k); };
+  const pixels = (c, fn) => { const x = pen(c); const d = x.getImageData(0, 0, c.width, c.height); fn(d.data, c.width, c.height); const o = canvas(c.width, c.height); pen(o).putImageData(d, 0, 0); return o; };
+  const words = async (files, sample) => (files?.[0] ? files[0].text() : sample); const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const hex6 = (r, g, b) => `#${[r, g, b].map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, "0")).join("")}`;
+  const date = (s) => new Date(`${s}T12:00:00Z`); const iso = (d) => d.toISOString().slice(0, 10); const plus = (s, n) => iso(new Date(date(s).getTime() + n * 864e5));
+  Object.assign(Kit, { multi, more, out, lines, cash, pct, tidy, chart, svg, svgText: text, ours, pic, pixels, words, rgb, hex6, file, date, iso, plus, COLOURS });
 })();

@@ -1,0 +1,17 @@
+{
+  "name": "Name Generator",
+  "short_name": "Name Generator",
+  "description": "Names from your words. It doesn’t check if they’re taken.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

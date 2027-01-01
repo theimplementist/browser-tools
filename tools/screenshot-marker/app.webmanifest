@@ -1,0 +1,17 @@
+{
+  "name": "Screenshot Marker",
+  "short_name": "Screenshot Marker",
+  "description": "Points things out on a picture: arrows, boxes, labels, step numbers and covered-up parts.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

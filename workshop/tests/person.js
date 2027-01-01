@@ -12,12 +12,20 @@
   const tripped = () => /tripped/.test($("#stage")?.textContent || "") ? $("#stage").textContent.slice(0, 160) : "";
   const drag = (w, a, b) => { w.setPointerCapture = () => {}; const r = w.getBoundingClientRect(); for (const [t, [x, y]] of [["pointerdown", a], ["pointermove", b], ["pointerup", b]]) w.dispatchEvent(new PointerEvent(t, { clientX: r.left + r.width * x, clientY: r.top + r.height * y, pointerId: 1, bubbles: true, button: 0, isPrimary: true })); };
 
+  // Tools that run themselves start out empty, so put something in the ones that need it.
+  const fill = async (id) => {
+    const stage = $("#stage"); const ours = ["pdf-reader-aloud", "pdf-asker"].includes(id) && button(/Use ours/, stage); if (ours) { ours.click(); await wait(1500); if (id === "pdf-asker") { const q = await until(() => $("input.field", stage), "the question box"); q.value = "What is his phone number?"; q.dispatchEvent(new Event("input", { bubbles: true })); button(/Ask/, stage)?.click(); await wait(300); } }
+    if (id === "paper-scanner") { let i; const was = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function grab() { if (this.type === "file") i = this; else was.call(this); }; button(/photo/i, stage)?.click(); HTMLInputElement.prototype.click = was; ok(i, "nowhere to add a photo"); if (!window.Samples) await Kit.script(`${Kit.ROOT}workshop/samples.js`); const d = new DataTransfer(); d.items.add(await Samples.photo()); i.files = d.files; i.dispatchEvent(new Event("change", { bubbles: true })); await until(() => $(".scan-box"), "the photo"); await wait(300); }
+    if (id === "shop-till") { for (const n of [0, 0, 2]) { $$(".till-item")[n]?.click(); await wait(40); } }
+    if (id === "file-sender") { button(/^Start/, stage)?.click(); await wait(1200); }
+  };
+
   // Open the tool with its own sample and get a result.
   const start = async (id) => {
-    await until(() => Workshop.now?.id === id && $("#stage")?.children.length, "the tool to open"); const s = Workshop.specs[id]; if (s.mount) return "mounted"; const t = Workshop.now.t;
+    await until(() => Workshop.now?.id === id && $("#stage")?.children.length, "the tool to open"); const s = Workshop.specs[id]; if (s.mount) { await fill(id); return "mounted"; } const t = Workshop.now.t;
     if (!$(".drop") && t.optional && !t.live && s.sample) { const b = button(/^Use ours$/, $("#panel")); if (b) { b.click(); await until(() => Workshop.now.files?.length, "the sample"); await wait(100); } }
     if ($(".drop")) { const b = button(/Use ours/); ok(b, "no sample offered"); b.click(); await until(() => !$(".drop"), "the sample"); }
-    if (Workshop.now.editor || s.stage) { await until(() => Workshop.now.editor?.isConnected || $(".oops"), "the editor"); ok(!$(".oops"), $("#stage").textContent); await wait(500); if (id === "pdf-signer") { button(/Tick/).click(); await wait(200); } else if (["picture-hider", "pdf-blackout"].includes(id)) { await until(() => $(".boxes"), "the picture"); drag($(".boxes"), [0.2, 0.2], [0.5, 0.4]); await wait(100); } }
+    if (Workshop.now.editor || s.stage) { await until(() => Workshop.now.editor?.isConnected || $(".oops"), "the editor"); ok(!$(".oops"), $("#stage").textContent); await wait(500); if (id === "pdf-signer") { button(/Tick/).click(); await wait(200); } else if (id === "pdf-editor") { (await until(() => $(".ed-line"), "words to press")).click(); const a = await until(() => $(".ed-tools textarea"), "somewhere to type"); a.value = "New words"; a.dispatchEvent(new Event("input", { bubbles: true })); await wait(100); } else if (id === "form-filler") { const c = await until(() => $(".form-page canvas"), "the page"); const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: r.left + r.width / 3, clientY: r.top + r.height / 3 })); const a = await until(() => $(".form-in"), "somewhere to write"); a.value = "Otto"; a.dispatchEvent(new Event("input", { bubbles: true })); await wait(100); } else if (["picture-hider", "pdf-blackout"].includes(id)) { await until(() => $(".boxes"), "the picture"); drag($(".boxes"), [0.2, 0.2], [0.5, 0.4]); await wait(100); } }
     if (id === "pdf-locker" || id === "file-locker") for (const i of $$("input[type=password]").filter(seen)) { i.value = "tiny mugs 9"; i.dispatchEvent(new Event("input", { bubbles: true })); }
     if (!t.live && seen($("#go")) && !Workshop.now.busy) $("#go").click();
     await until(() => !Workshop.now.busy && (seen($("#download")) || seen($("#copy")) || $(".oops, .hiccup") || (t.live && $(".live-out")?.children.length)), "a result", 60000); ok(!$(".oops, .hiccup"), `the sample failed: ${$("#stage").textContent.slice(0, 200)}`); return "done";
@@ -71,6 +79,5 @@
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true })); ok($("#finder").open, "Ctrl K does nothing"); q.value = "json"; q.dispatchEvent(new Event("input")); q.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await until(() => Workshop.now?.id === "json-tidier", "Enter to open it"); location.hash = "home"; await wait(200); return "";
     } catch (e) { return e.message; }
   };
-  const pack = async (id) => { location.hash = id; await until(() => Workshop.now?.id === id && button(/Take the files/), "the tool"); got.length = 0; button(/Take the files/).click(); await until(() => got.length, "the copy", 30000); const files = await new Promise(async (r, no) => fflate.unzip(new Uint8Array(await got[0].blob.arrayBuffer()), (e, d) => (e ? no(e) : r(d)))); const out = {}; for (const [n, u] of Object.entries(files)) { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); out[n] = btoa(s); } location.hash = "home"; return out; };
-  window.Person = { use, open, look, home, pack, start };
+  window.Person = { use, open, look, home, start };
 })();

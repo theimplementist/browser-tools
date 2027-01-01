@@ -1,0 +1,17 @@
+{
+  "name": "Workout Timer",
+  "short_name": "Workout Timer",
+  "description": "Work, rest and repeat, with a beep when it’s time to change.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

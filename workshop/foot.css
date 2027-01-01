@@ -48,6 +48,8 @@
 @media (max-width: 640px) {
   .foot-stand .roomy { display: none; }
   .foot-stand li:nth-child(3) { left: 43%; } /* clear of the lid */
-  .mast { padding-top: 5.5rem; }
+  .mast { padding-top: 4.75rem; }
+  .foot { padding-top: 3.5rem; }
+  .foot-top { row-gap: 2rem; }
 }
 @media (prefers-reduced-motion: reduce) { .foot *, .foot *::before { transition-duration: 1ms !important; } }

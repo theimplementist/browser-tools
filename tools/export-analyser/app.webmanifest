@@ -1,0 +1,17 @@
+{
+  "name": "Export Analyser",
+  "short_name": "Export Analyser",
+  "description": "Drop in a shop, ads or bank export and see what matters.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

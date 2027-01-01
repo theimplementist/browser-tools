@@ -1,0 +1,17 @@
+{
+  "name": "Business Card Maker",
+  "short_name": "Business Card Maker",
+  "description": "Designs a card, adds a code people can scan, and lays out ten to print.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

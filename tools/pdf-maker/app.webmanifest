@@ -1,7 +1,7 @@
 {
   "name": "PDF Maker",
   "short_name": "PDF Maker",
-  "description": "Makes a PDF from pictures, text, Word, PowerPoint or a web page.",
+  "description": "Makes a PDF from pictures, text, Office files, e-books or a web page.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

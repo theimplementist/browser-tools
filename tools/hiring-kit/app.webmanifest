@@ -1,0 +1,17 @@
+{
+  "name": "Hiring Kit",
+  "short_name": "Hiring Kit",
+  "description": "Write the job, score people fairly, make the offer.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

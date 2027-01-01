@@ -1,0 +1,17 @@
+{
+  "name": "Avatar Maker",
+  "short_name": "Avatar Maker",
+  "description": "Makes a profile picture from your initials, your name, a drawn face or your own photo.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

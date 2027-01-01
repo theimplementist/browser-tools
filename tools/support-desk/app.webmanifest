@@ -1,0 +1,17 @@
+{
+  "name": "Support Desk Kit",
+  "short_name": "Support Desk Kit",
+  "description": "Saved replies, incident notes, NPS and staffing.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

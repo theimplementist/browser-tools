@@ -1,0 +1,17 @@
+{
+  "name": "Uptime and Capacity Sums",
+  "short_name": "Uptime and Capacity Sums",
+  "description": "How much downtime 99.9% really is.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

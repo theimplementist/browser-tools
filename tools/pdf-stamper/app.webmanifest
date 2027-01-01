@@ -1,7 +1,7 @@
 {
   "name": "PDF Stamper",
   "short_name": "PDF Stamper",
-  "description": "Page numbers, watermarks, headers, footers and dates.",
+  "description": "Page numbers, watermarks, pictures, headers, footers and dates.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

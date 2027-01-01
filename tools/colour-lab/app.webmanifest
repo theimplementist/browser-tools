@@ -1,7 +1,7 @@
 {
   "name": "Colour Lab",
   "short_name": "Colour Lab",
-  "description": "Mix a palette, copy any code and check people can read it.",
+  "description": "Mix palettes, blends and paint, and check people can read them.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

@@ -20,6 +20,13 @@ Licence:  MIT, full text in ../../workshop/vendor/licenses/fflate.txt
 Used for: ZIP files
 Changed:  no, apart from a note at the top
 
+Name:     A Physiologically-based Model for Simulation of Color Vision Deficiency (2009)
+By:       Gustavo M. Machado, Manuel M. Oliveira and Leandro A. F. Fernandes
+Source:   https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html
+Licence:  none stated on the page. We use only the published numbers, none of their code
+Used for: showing how colours look to people with colour blindness
+Changed:  no
+
 
 FONTS
 

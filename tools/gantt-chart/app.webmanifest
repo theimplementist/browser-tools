@@ -1,0 +1,17 @@
+{
+  "name": "Gantt Chart",
+  "short_name": "Gantt Chart",
+  "description": "Turn a list of tasks into a plan you can see.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

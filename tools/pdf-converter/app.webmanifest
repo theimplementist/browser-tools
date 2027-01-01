@@ -1,0 +1,17 @@
+{
+  "name": "PDF Converter",
+  "short_name": "PDF Converter",
+  "description": "Turns a PDF into Word, PowerPoint or an e-book.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

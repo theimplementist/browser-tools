@@ -3,6 +3,8 @@
  * MIT + Commons Clause: use it, change it, share it, don't sell it.
  * Keep this note. Full text in LICENSE.txt
  */
+// Opened straight from a folder on a computer: a link to a folder needs the file name added.
+if (location.protocol === "file:") document.querySelectorAll('a[href$="/"]:not([href*=":"]), a[href*="/#"]:not([href*=":"])').forEach((a) => a.setAttribute("href", a.getAttribute("href").replace(/\/(?=#|$)/, "/index.html")));
 // The footer's one big moment: the O pops its lid and throws out tools, which land on the letters.
 // Without this file, or with "reduce motion" on, the tools are simply standing there.
 (() => {

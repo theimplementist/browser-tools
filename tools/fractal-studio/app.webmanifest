@@ -1,0 +1,17 @@
+{
+  "name": "Fractal Studio",
+  "short_name": "Fractal Studio",
+  "description": "Draws patterns that repeat themselves the closer you look.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "Photo Filters",
   "short_name": "Photo Filters",
-  "description": "Twenty-two looks, plus light and colour controls.",
+  "description": "Thirty-three looks, plus light and colour controls.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

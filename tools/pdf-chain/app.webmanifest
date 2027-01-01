@@ -1,0 +1,17 @@
+{
+  "name": "PDF Chain",
+  "short_name": "PDF Chain",
+  "description": "Does several PDF jobs in a row, and remembers the steps.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

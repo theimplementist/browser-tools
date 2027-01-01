@@ -1,0 +1,124 @@
+CREDITS: HANDWRITER
+
+Thank you to the people whose work helped make this tool.
+
+
+OUR CODE
+
+Written for The Open Sourced.
+It is ours, and LICENSE.txt covers it.
+
+
+OTHER PEOPLE'S CODE
+
+It stays under its own licence. Ours does not cover it.
+
+Name:     @cantoo/pdf-lib 2.11.1
+By:       Andrew Dillon, kept up by Cantoo
+          Copyright (c) 2019 Andrew Dillon
+Source:   https://github.com/cantoo-scribe/pdf-lib
+Licence:  MIT, full text in ../../workshop/vendor/licenses/pdf-lib.txt
+Used for: making and changing PDFs
+Changed:  no, apart from a note at the top
+
+Name:     culori 4.0.2
+By:       Copyright (c) 2018 Dan Burzo
+Source:   https://github.com/Evercoder/culori
+Licence:  MIT, full text in ../../workshop/vendor/licenses/culori.txt
+Used for: colours, inside pdf-lib
+Changed:  no
+
+Name:     node-html-better-parser 1.5.9
+By:       Copyright 2019 Tao Qiufeng
+Source:   https://www.npmjs.com/package/node-html-better-parser
+Licence:  MIT, full text in ../../workshop/vendor/licenses/node-html-better-parser.txt
+Used for: reading SVG, inside pdf-lib
+Changed:  no
+
+Name:     html-entities 2.6.1
+By:       Copyright (c) 2021 Dulin Marat
+Source:   https://github.com/mdevils/html-entities
+Licence:  MIT, full text in ../../workshop/vendor/licenses/html-entities.txt
+Used for: reading SVG, inside pdf-lib
+Changed:  no
+
+Name:     tslib 2.9.1
+By:       Microsoft Corporation
+Source:   https://github.com/microsoft/tslib
+Licence:  0BSD, full text in ../../workshop/vendor/licenses/tslib.txt
+Used for: small helpers, inside pdf-lib
+Changed:  no
+
+Name:     Caveat, a font
+By:       Copyright 2014 The Caveat Project Authors
+Source:   https://github.com/googlefonts/caveat
+Licence:  OFL-1.1, full text in ../../workshop/vendor/licenses/caveat.txt
+Used for: handwriting
+Changed:  no. Latin letters only, as packed by Fontsource
+
+Name:     Kalam, a font
+By:       Copyright (c) 2014, Indian Type Foundry
+Source:   https://fontsource.org/fonts/kalam
+Licence:  OFL-1.1, full text in ../../workshop/vendor/licenses/kalam.txt
+Used for: handwriting
+Changed:  no. Latin letters only, as packed by Fontsource
+
+Name:     Reenie Beanie, a font
+By:       Copyright (c) 2010, James Grieshaber
+Source:   https://fontsource.org/fonts/reenie-beanie
+Licence:  OFL-1.1, full text in ../../workshop/vendor/licenses/reenie-beanie.txt
+Used for: handwriting
+Changed:  no. Latin letters only, as packed by Fontsource
+
+Name:     Homemade Apple, a font
+By:       Copyright (c) 2010 by Font Diner, Inc.
+Source:   https://fontsource.org/fonts/homemade-apple
+Licence:  Apache-2.0, full text in ../../workshop/vendor/licenses/homemade-apple.txt
+Used for: handwriting
+Changed:  no. Latin letters only, as packed by Fontsource
+
+Name:     fflate 0.8.4
+By:       Copyright (c) 2026 Arjun Barrett
+Source:   https://github.com/101arrowz/fflate
+Licence:  MIT, full text in ../../workshop/vendor/licenses/fflate.txt
+Used for: ZIP files
+Changed:  no, apart from a note at the top
+
+Name:     PDF.js 3.11.174
+By:       Copyright 2023 Mozilla Foundation
+Source:   https://github.com/mozilla/pdf.js
+Licence:  Apache-2.0, full text in ../../workshop/vendor/licenses/pdfjs.txt
+Used for: showing and reading PDF pages
+Changed:  no
+
+Name:     Adobe CMap files, from PDF.js
+By:       Copyright 1990-2009 Adobe Systems Incorporated
+Source:   https://github.com/mozilla/pdf.js/tree/master/external/bcmaps
+Licence:  BSD-3-Clause, full text in ../../workshop/vendor/cmaps/LICENSE
+Used for: Chinese, Japanese and Korean PDFs
+Changed:  no
+
+
+FONTS
+
+Name:     Gabarito
+By:       Naipe Foundry, Leandro Assis, Álvaro Franca and Felipe Casaprima
+          Copyright 2023 The Gabarito Project Authors
+Source:   https://github.com/naipefoundry/gabarito
+Licence:  OFL-1.1, full text in ../../assets/fonts/Gabarito-OFL.txt
+Used for: headings and buttons
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+Name:     Onest
+By:       Dmitri Voloshin and Andrey Kudryavtsev
+          Copyright 2021 The Onest Project Authors
+Source:   https://github.com/simpals/onest
+Licence:  OFL-1.1, full text in ../../assets/fonts/Onest-OFL.txt
+Used for: all other text
+Changed:  yes. Cut down to the characters we use and saved as WOFF2
+
+
+PICTURES
+
+Otto, the logo, the icon and the sample photo are ours, and LICENSE.txt covers
+them.

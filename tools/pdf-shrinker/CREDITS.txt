@@ -49,13 +49,6 @@ Licence:  0BSD, full text in ../../workshop/vendor/licenses/tslib.txt
 Used for: small helpers, inside pdf-lib
 Changed:  no
 
-Name:     fflate 0.8.4
-By:       Copyright (c) 2026 Arjun Barrett
-Source:   https://github.com/101arrowz/fflate
-Licence:  MIT, full text in ../../workshop/vendor/licenses/fflate.txt
-Used for: ZIP files
-Changed:  no, apart from a note at the top
-
 Name:     PDF.js 3.11.174
 By:       Copyright 2023 Mozilla Foundation
 Source:   https://github.com/mozilla/pdf.js
@@ -69,6 +62,13 @@ Source:   https://github.com/mozilla/pdf.js/tree/master/external/bcmaps
 Licence:  BSD-3-Clause, full text in ../../workshop/vendor/cmaps/LICENSE
 Used for: Chinese, Japanese and Korean PDFs
 Changed:  no
+
+Name:     fflate 0.8.4
+By:       Copyright (c) 2026 Arjun Barrett
+Source:   https://github.com/101arrowz/fflate
+Licence:  MIT, full text in ../../workshop/vendor/licenses/fflate.txt
+Used for: ZIP files
+Changed:  no, apart from a note at the top
 
 
 FONTS

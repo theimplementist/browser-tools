@@ -1,0 +1,17 @@
+{
+  "name": "Stamp Maker",
+  "short_name": "Stamp Maker",
+  "description": "Draws round stamps, box stamps, date stamps and wax seals to put on your own papers.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

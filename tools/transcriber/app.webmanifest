@@ -1,0 +1,17 @@
+{
+  "name": "Transcriber",
+  "short_name": "Transcriber",
+  "description": "Writes down what people say in a recording or video, in 73 languages.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

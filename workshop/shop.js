@@ -94,14 +94,14 @@
     if (/^video\//.test(t) || /^(mp4|webm|mov|m4v|mkv|avi)$/.test(e)) k.push("video");
     if (/^(csv|tsv)$/.test(e) || t === "text/csv") k.push("csv", "text");
     if (e === "json" || t === "application/json") k.push("json", "text");
-    if (/^text\//.test(t) || /^(txt|md|markdown|html?|css|js|ts|jsx|tsx|xml|svg|sql|py|log|ya?ml|ini|srt|vtt|rtf)$/.test(e)) k.push("text");
-    if (/^(docx|pptx)$/.test(e)) k.push("office");
+    if (/^text\//.test(t) || /^(txt|md|markdown|html?|css|js|ts|jsx|tsx|xml|svg|sql|py|log|ya?ml|ini|srt|vtt|rtf|vcf|ics|pem|crt|cer|csr)$/.test(e)) k.push("text");
+    if (/^(docx|pptx|xlsx|epub|doc)$/.test(e)) k.push("office");
     k.push("file");
     return [...new Set(k)];
   };
   const eats = (t, f) => { const k = kinds(f); return t.takes.some((x) => k.includes(x)); };
-  const nouns = { image: ["a picture", "pictures"], pdf: ["a PDF", "PDFs"], audio: ["a sound", "sounds"], video: ["a video", "videos"], csv: ["a table", "tables"], json: ["some JSON", "JSON files"], text: ["some text", "text files"], drawing: ["a DXF drawing", "DXF drawings"], database: ["a SQLite database", "SQLite databases"], office: ["a Word or PowerPoint file", "Word or PowerPoint files"], file: ["a file", "files"] };
-  const accept = (t) => (t.takes.includes("file") ? "" : t.takes.map((k) => ({ image: "image/*", office: ".docx,.pptx", drawing: ".dxf,.dwg", database: ".db,.sqlite,.sqlite3,.db3", pdf: ".pdf,application/pdf", audio: "audio/*", video: "video/*", csv: ".csv,.tsv,.txt,text/csv", json: ".json,.txt,application/json", text: "text/*,.md,.json,.csv,.js,.ts,.sql,.svg,.xml,.log,.yml,.yaml,.srt" })[k]).join(","));
+  const nouns = { image: ["a picture", "pictures"], pdf: ["a PDF", "PDFs"], audio: ["a sound", "sounds"], video: ["a video", "videos"], csv: ["a table", "tables"], json: ["some JSON", "JSON files"], text: ["some text", "text files"], drawing: ["a DXF drawing", "DXF drawings"], database: ["a SQLite database", "SQLite databases"], office: ["a Word, Excel, PowerPoint or EPUB file", "Word, Excel, PowerPoint or EPUB files"], file: ["a file", "files"] };
+  const accept = (t) => (t.takes.includes("file") ? "" : t.takes.map((k) => ({ image: "image/*,.heic,.heif", office: ".docx,.pptx,.xlsx,.epub,.doc", drawing: ".dxf,.dwg", database: ".db,.sqlite,.sqlite3,.db3", pdf: ".pdf,application/pdf", audio: "audio/*", video: "video/*", csv: ".csv,.tsv,.txt,text/csv", json: ".json,.txt,application/json", text: "text/*,.md,.json,.csv,.js,.ts,.sql,.svg,.xml,.log,.yml,.yaml,.srt,.vtt,.vcf,.pem,.crt,.cer,.csr" })[k]).join(","));
 
   let held = [];      // files Otto is holding
   let now = null;     // the tool on the bench
@@ -224,7 +224,7 @@
       return { t, as: full && !nameHit ? alias.c : "", score: nameHit ? 3 : full ? 2 + 1 / (alias.extra + 1) : loose ? 1 : 0 };
     }).filter((r) => r.score).sort((a, b) => b.score - a.score);
   };
-  const nice = (slug) => slug.split("-").map((w) => (/^(jpg|png|webp|avif|bmp|gif|ico|pdf|csv|json|css|html|svg|qr|sql|xml|url|vat|roi|emi|uuid|jwt|exif|ascii|tsv|ean|upc|pin|iso|px|bmi|cagr|sip|roas|ctr|cpm|cpc|gcd|lcm|dpi|rem|toc)$/.test(w) ? w.toUpperCase() : w === "webp" ? "WebP" : w)).join(" ").replace(/color/g, "colour").replace(/grayscale/g, "greyscale");
+  const nice = (slug) => slug.split("-").map((w) => (/^(jpg|png|webp|avif|bmp|gif|ico|pdf|csv|json|css|html|svg|qr|sql|xml|url|vat|roi|emi|uuid|jwt|exif|ascii|tsv|ean|upc|pin|iso|px|bmi|cagr|sip|roas|ctr|cpm|cpc|gcd|lcm|dpi|rem|toc|tiff|epub|docx|pptx|gst|ocr|cv|pos|p2p|srt|vtt)$/.test(w) ? w.toUpperCase() : w === "webp" ? "WebP" : w)).join(" ").replace(/color/g, "colour").replace(/grayscale/g, "greyscale");
   const finder = $("#finder"); const q = $("#q"); let results = [];
   const spot = ({ t, as }) => (as && !t.own ? `${t.id}/${as}` : t.id);
   const paintSearch = () => {
@@ -281,7 +281,7 @@
         const c = el("input", { type: "checkbox", role: "switch", id }); c.checked = !!o[p.id]; c.addEventListener("change", () => set(c.checked));
         row = el("div", { class: "opt opt-toggle" }, el("label", { for: id }, el("span", {}, p.label, p.hint ? el("small", {}, p.hint) : ""), c)); row.paint = () => { c.checked = !!o[p.id]; };
       } else if (p.type === "button") {
-        row = el("div", { class: "opt" }, el("button", { type: "button", class: "btn btn-quiet wide", onclick: () => { p.press?.(o); rows.forEach((r) => r[1].paint?.()); sync(); changed(p); } }, p.label));
+        row = el("div", { class: "opt" }, el("button", { type: "button", class: "btn btn-quiet wide", onclick: () => { const wait = p.press?.(o); const then = () => { rows.forEach((r) => r[1].paint?.()); sync(); changed(p); }; if (wait?.then) wait.then(then); else then(); } }, p.label));
       } else if (p.type === "area") {
         const a = el("textarea", { id, rows: String(p.rows || 4), placeholder: p.hint || "", spellcheck: "false" }); a.value = o[p.id] ?? ""; a.addEventListener("input", () => set(a.value, true));
         row = el("div", { class: "opt" }, el("label", { for: id }, p.label), a); row.paint = () => { a.value = o[p.id]; };
@@ -308,7 +308,7 @@
   class Stop extends Error {}
 
   const samples = async (name) => {
-    await Kit.script(`${ROOT}workshop/samples.js`);
+    await Kit.script(`${ROOT}workshop/samples.js`); if ([name].flat().includes("talk")) await Kit.need("talk");
     return Promise.all([name].flat().map((n) => window.Samples[n]()));
   };
 
@@ -320,7 +320,7 @@
     if (finder?.open) finder.close();
     if (!want) {
       if (now) { leave(); }
-      home.hidden = false; $$(".home-only").forEach((s) => { s.hidden = false; }); bench.hidden = true; document.title = document.body.dataset.title;
+      home.hidden = false; story(""); $$(".home-only").forEach((s) => { s.hidden = s.id === "recent" && !store.read("recent", []).length; }); bench.hidden = true; document.title = document.body.dataset.title;
       document.body.style.removeProperty("--room");
       if (held.length) showPicks(false);
       if (id === "shelves" || id.startsWith("room-")) { await pause(); document.getElementById(id)?.scrollIntoView(); }
@@ -331,17 +331,20 @@
     if (now) leave();
     await put(byId[want], job);
   };
+  // The words written into a tool's own page belong to that tool only.
+  const story = (id) => { const a = $("#about"); if (a) a.hidden = a.dataset.for !== id; };
+  const titled = (t) => { const full = `${t.find}, free | ${t.name}`; return full.length <= 60 ? full : `${t.find}, free`; };
   const leave = () => { session++; now?.quit?.(); now?.edit?.quit?.(); now = null; clearUrls(); };
 
   const put = async (t, job) => {
     const mine = ++session;
     home.hidden = true; $$(".home-only").forEach((s) => { s.hidden = true; }); bench.hidden = false;
     now = { id: t.id, t, job };
-    document.title = `${t.name}: free, in your browser`;
+    const own = document.body.dataset; const set = own.set && own.tool === t.id && !location.hash; document.title = set ? own.page : titled(t); story(t.id);
     bench.dataset.room = t.room;
     const recent = [t.id, ...store.read("recent", []).filter((x) => x !== t.id)].slice(0, 6); store.write("recent", recent);
     const img = el("img", { class: "bench-icon", src: icon(t), width: "320", height: "320", alt: "" });
-    const title = el("h1", { tabindex: "-1", id: "bench-title" }, t.name);
+    const title = el("h1", { tabindex: "-1", id: "bench-title" }, t.name, " ", el("span", { class: "job" }, set ? own.job : t.find));
     const stage = el("div", { class: "stage", id: "stage" }); const panel = el("div", { class: "panel", id: "panel" });
     bench.replaceChildren(el("div", { class: "wrap" },
       el("div", { class: "bench-top" },
@@ -357,22 +360,22 @@
     // Remember settings, but never anything secret or typed in private.
     const o = {}; const kept = store.read(`set:${t.id}`, {});
     for (const p of s.options || []) if (p.id) { const v = typeof p.value === "function" ? p.value() : p.value; const k = kept[p.id]; o[p.id] = k !== undefined && typeof k === typeof v && p.keep !== false && !["secret", "area", "text", "date", "datetime"].includes(p.type) && (!p.of || p.of.some((x) => x[0] === k)) ? k : v; }
-    if (job && s.jobs && Object.hasOwn(s.jobs, job)) Object.assign(o, s.jobs[job]);
+    if (job && s.jobs && Object.hasOwn(s.jobs, job)) Object.assign(o, s.jobs[job]); if (set) Object.assign(o, JSON.parse(own.set));
     now.o = o; now.remember = () => { const save = {}; for (const p of s.options || []) if (p.id && p.keep !== false && !["secret", "area", "text", "date", "datetime"].includes(p.type)) save[p.id] = o[p.id]; store.write(`set:${t.id}`, save); };
     if (s.mount) { panel.hidden = true; bench.querySelector(".work").classList.add("solo"); now.quit = s.mount(stage, api(t)); if (now.quit?.feed) now.setFiles = now.quit.feed; return; }
     if (t.live) return live(t, s, o);
     const files = held.filter((f) => eats(t, f));
-    if (files.length || t.optional) return withFiles(files);
+    if (files.length || t.optional || ((job || set) && s.typed?.includes(o[s.by || "what"]))) return withFiles(files);
     askFile();
   };
-  const api = (t) => ({ el, act: () => act(now?.img, t), toast, copy, say, still, form, link, take: (b, n) => take([{ name: n, blob: b }]), pass: (files) => { held = files.map((f) => new File([f.blob], f.name, { type: f.blob.type })); location.hash = "home"; } });
+  const api = (t) => ({ el, act: () => act(now?.img, t), toast, copy, say, still, form, link, samples, take: (b, n) => take([{ name: n, blob: b }]), pass: (files) => { held = files.map((f) => new File([f.blob], f.name, { type: f.blob.type })); location.hash = "home"; } });
 
   // Empty bench: ask for a file, or offer a sample.
   const askFile = () => {
     const { t, s, stage, panel } = now; panel.hidden = true; $(".work", bench).classList.add("solo");
     const what = t.takes.includes("file") ? "any file" : [...t.takes].map((k) => nouns[k][t.many ? 1 : 0]).join(" or ");
     const o = otto(); const drop = el("button", { class: "drop", type: "button", onclick: async () => benchFeed(await pick(accept(t), !!t.many)) }, el("span", { class: "drop-otto" }, o), el("span", { class: "drop-words" }, el("strong", {}, `Drop ${what} here`), el("span", {}, "or click to choose. It stays on your computer.")));
-    stage.replaceChildren(drop, el("div", { class: "drop-more" }, s.sample ? el("button", { class: "link", type: "button", onclick: async (e) => { e.target.disabled = true; try { benchFeed(await samples(s.sample)); } catch (x) { trouble(stage, x); } } }, "No file handy? Use ours") : "", s.folder ? el("button", { class: "link", type: "button", onclick: () => { const i = el("input", { type: "file" }); i.webkitdirectory = true; i.onchange = () => { const f = [...i.files].filter((x) => x.size); f.length ? benchFeed(f) : toast("There are no files in that folder, or they’re all empty."); }; i.click(); } }, "Choose a whole folder") : ""));
+    stage.replaceChildren(drop, el("div", { class: "drop-more" }, s.sample ? el("button", { class: "link", type: "button", onclick: async (e) => { e.target.disabled = true; try { benchFeed(await samples(s.sample)); } catch (x) { trouble(stage, x); } } }, "No file handy? Use ours") : "", s.typed ? el("button", { class: "link", type: "button", onclick: () => { now.o[s.by || "what"] = s.typed[0]; withFiles([]); } }, s.typedLine) : "", s.folder ? el("button", { class: "link", type: "button", onclick: () => { const i = el("input", { type: "file" }); i.webkitdirectory = true; i.onchange = () => { const f = [...i.files].filter((x) => x.size); f.length ? benchFeed(f) : toast("There are no files in that folder, or they’re all empty."); }; i.click(); } }, "Choose a whole folder") : "")); if (s.before) { const more = el("div", { class: "before" }); stage.append(more); s.before(more); }
     const lid = $(".otto-lid", o); move(lid, [{ transform: "translateY(21%) scale(1, .9)" }, { transform: "translateY(-8%)", offset: 0.5 }, { transform: "none" }], { duration: 560, easing: OUT, delay: 200, fill: "backwards" });
   };
   const benchFeed = (files) => {
@@ -388,7 +391,7 @@
   const withFiles = async (files) => {
     const mine = ++session; const { t, s, o, stage, panel } = now;
     if (!t.many && files.length > 1) { toast(`${t.name} takes one at a time, so it’s using ${files[0].name}.`); files = files.slice(0, 1); }
-    now.files = files; now.done = false; now.edit = null; held = files.length ? files : held;
+    if (files.length && s.typed?.includes(o[s.by || "what"])) o[s.by || "what"] = s.by ? s.options.find((p) => p.id === s.by).value : "main"; now.files = files; now.done = false; now.edit = null; held = files.length ? files : held;
     panel.hidden = false; $(".work", bench).classList.remove("solo");
     const button = el("button", { class: "btn btn-lg wide", type: "button", id: "go", onclick: () => work(true) }, t.verb);
     const auto = !s.stage && !s.wait;
@@ -402,7 +405,7 @@
     panel.replaceChildren(
       files.length ? el("div", { class: "in" }, el("p", {}, files.length === 1 ? files[0].name : many(files.length, "file"), " ", el("small", {}, size(files.reduce((a, f) => a + f.size, 0)))), el("button", { class: "link", type: "button", onclick: async () => { const f = await pick(accept(t), !!t.many); if (f.length) { now.done = true; benchFeed(f); } } }, "Change"), t.many ? el("button", { class: "link", type: "button", onclick: async () => { const f = (await pick(accept(t), true)).filter((x) => eats(t, x)); if (f.length) withFiles([...now.files, ...f]); } }, "Add more") : "") : "",
       optionForm, el("div", { class: "take", id: "take" }, button));
-    if (t.optional && !files.length) panel.prepend(el("div", { class: "in" }, el("p", {}, s.noFile || "No picture yet"), el("button", { class: "link", type: "button", onclick: async () => benchFeed(await pick(accept(t), !!t.many)) }, "Add one"), s.sample ? el("button", { class: "link", type: "button", onclick: async () => benchFeed(await samples(s.sample)) }, "Use ours") : ""));
+    if ((t.optional || s.typed) && !files.length) panel.prepend(el("div", { class: "in" }, el("p", {}, s.noFile || "No picture yet"), el("button", { class: "link", type: "button", onclick: async () => benchFeed(await pick(accept(t), !!t.many)) }, "Add one"), s.sample ? el("button", { class: "link", type: "button", onclick: async () => benchFeed(await samples(s.sample)) }, "Use ours") : ""));
     if (t.least && files.length < t.least) {
       stage.replaceChildren(el("div", { class: "note-card" }, el("h2", {}, `That’s one. It needs ${t.least === 2 ? "a friend" : t.least}.`), el("p", {}, `${t.name} works on ${t.least} files or more.`), el("button", { class: "btn", type: "button", onclick: async () => { const f = (await pick(accept(t), true)).filter((x) => eats(t, x)); if (f.length) withFiles([...now.files, ...f]); } }, "Add more")));
       button.hidden = true; return;
@@ -552,16 +555,16 @@
 
   /* ---------- Tools that answer as you type ---------- */
   const live = async (t, s, o) => {
-    const { stage, panel } = now; const file = held.find((f) => eats(t, f)); let input = null; let run;
+    const { stage, panel } = now; const file = held.find((f) => eats(t, f)); let input = null; let run; let last = ""; const example = () => (typeof s.example === "function" ? s.example() : s.example || "");
     panel.hidden = false; const later = (ms = 140) => { clearTimeout(now?.later); now.later = setTimeout(run, ms); };
-    const optionForm = form(s.options || [], o, (p, soft) => { now.remember(); if (p.press && p.swing) act(now.img, t); later(soft ? 90 : 0); }); now.form = optionForm;
+    const optionForm = form(s.options || [], o, (p, soft) => { now.remember(); if (p.press && p.swing) act(now.img, t); if (input && last && input.value === last) { const next = example(); if (next && next !== last) input.value = last = next; } later(soft ? 90 : 0); }); now.form = optionForm;
     const out = el("div", { class: "live-out", "aria-live": "off" });
-    now.files = held.filter((f) => t.takes.includes("file") || t.takes.includes("image") ? eats(t, f) : false);
+    now.files = held.filter((f) => t.takes.includes("file") || t.takes.includes("image") || t.optional ? eats(t, f) : false);
     if (s.input) {
       input = el("textarea", { class: `text-in ${s.mono ? "mono" : ""}`, rows: String(s.rows || 10), spellcheck: s.mono ? "false" : "true", placeholder: s.input, "aria-label": s.input });
       now.fill = async (f) => { if (f.size > 2e7) return toast(`${f.name} is ${size(f.size)}. That’s too long to edit here. Keep it under 20 MB.`); input.value = await f.text(); now.name = f.name; later(0); };
       input.addEventListener("input", () => { later(); });
-      const bar = el("div", { class: "text-bar" }, el("button", { class: "link", type: "button", onclick: async () => { const f = await pick(accept(t), false); if (f[0]) now.fill(f[0]); } }, "Open a file"), el("button", { class: "link", type: "button", onclick: () => { input.value = typeof s.example === "function" ? s.example() : s.example; now.name = ""; later(0); } }, "Use an example"), el("button", { class: "link", type: "button", onclick: () => { input.value = ""; later(0); input.focus(); } }, "Clear"));
+      const bar = el("div", { class: "text-bar" }, el("button", { class: "link", type: "button", onclick: async () => { const f = await pick(accept(t), false); if (f[0]) now.fill(f[0]); } }, "Open a file"), el("button", { class: "link", type: "button", onclick: () => { input.value = last = example(); now.name = ""; later(0); } }, "Use an example"), el("button", { class: "link", type: "button", onclick: () => { input.value = ""; later(0); input.focus(); } }, "Clear"));
       stage.replaceChildren(el("div", { class: `pair ${s.wide ? "wide-pair" : ""}` }, el("div", { class: "pane" }, input, bar), out));
     } else stage.replaceChildren(out);
     panel.replaceChildren(optionForm, el("div", { class: "take", id: "take" }));
@@ -586,8 +589,8 @@
         out.replaceChildren(el("div", { class: "hiccup", role: "status" }, el("p", {}, e instanceof TypeError || e instanceof ReferenceError ? (console.warn(e), "Something here tripped the tool. Try changing your last edit.") : e.message))); $("#take").replaceChildren();
       }
     };
-    if (input) { if (file) await now.fill(file); else { input.value = typeof s.example === "function" ? s.example() : s.example || ""; } }
-    if (!input && t.takes.includes("file") && !now.files.length) { askFile(); now.liveStart = () => { panel.hidden = false; $(".work", bench).classList.remove("solo"); stage.replaceChildren(out); }; return; }
+    if (input) { if (file) await now.fill(file); else { input.value = last = example(); } }
+    if (!input && !t.optional && t.takes.includes("file") && !now.files.length) { askFile(); now.liveStart = () => { panel.hidden = false; $(".work", bench).classList.remove("solo"); stage.replaceChildren(out); }; return; }
     run();
   };
   const clearUrlsLater = () => { const old = urls; urls = []; setTimeout(() => old.forEach((u) => URL.revokeObjectURL(u)), 1500); };
@@ -596,47 +599,17 @@
 
   /* ---------- Take the tool home ---------- */
   const home3 = (t) => {
-    const mine = el("input", { type: "radio", name: "look", value: "ours" }); mine.checked = true; const theirs = el("input", { type: "radio", name: "look", value: "theirs" });
-    const app = document.body.dataset.tool === t.id ? el("button", { class: "btn", type: "button", id: "get-app", onclick: () => window.GetApp.get(t.name) }, "Download the app") : el("a", { class: "btn", href: `${ROOT}tools/${t.id}/index.html?get`, target: "_blank" }, "Download the app"); // each tool has its own page, and that page is what becomes the app
+    const copied = only || location.protocol === "file:"; // this is already a copy of the code
+    const app = document.body.dataset.tool === t.id ? el("button", { class: "btn", type: "button", id: "get-app", onclick: () => window.GetApp.get(t.name) }, "Download the app") : el("a", { class: "btn", href: `${ROOT}tools/${t.id}/${location.protocol === "file:" ? "index.html" : ""}?get`, target: "_blank" }, "Download the app"); // each tool has its own page, and that page is what becomes the app
     const inApp = window.GetApp?.inApp && document.body.dataset.tool === t.id;
-    const dl = el("button", { class: "link", type: "button", onclick: () => pack(t, dl) }, "Take the files"); const ag = el("button", { class: "btn btn-agent", type: "button", onclick: async () => { const text = await forAgent(t, theirs.checked); if (text) copy(text, ag, "Copied. Paste it to your agent"); } }, "Copy for your agent");
     return el("section", { class: "keep-it", "aria-labelledby": "keep-title" }, el("h2", { id: "keep-title" }, "Keep this tool"),
       el("div", { class: "ways" },
         el("div", {}, el("h3", {}, "Use it here"), el("p", {}, "You are. No account, no subscription, no upload, no watermark and no daily limit.")),
-        el("div", {}, el("h3", {}, "Run it on your computer"), el("p", {}, only ? "That’s this copy. It works with no internet at all." : inApp ? "That’s this app. It works with no internet too." : "Get it as an app, with its own icon and window. It opens from our site, on Windows or Mac, and works with no internet too."), only ? "" : el("div", { class: "get" }, inApp || !window.GetApp || location.protocol === "file:" ? "" : app, dl)),
-        el("div", {}, el("h3", {}, "Give it to your AI agent"), el("p", {}, "Paste the code into Claude Code or Codex. It looks at your computer, picks the simplest setup that works and builds it your way."), el("div", { class: "chips" }, el("label", { class: "chip" }, mine, el("span", {}, "Our design")), el("label", { class: "chip" }, theirs, el("span", {}, "My design"))), ag)),
+        el("div", {}, el("h3", {}, "Run it on your computer"), el("p", {}, only ? (t.fetches ? `That’s this copy. ${t.fetches}` : "That’s this copy. It works with no internet at all.") : inApp ? "That’s this app. It works with no internet too." : "Get it as an app, with its own icon and window. It opens from our site, on Windows or Mac, and works with no internet too.", t.fetches ? ` ${t.fetches}` : ""), only || inApp || !window.GetApp || location.protocol === "file:" ? "" : el("div", { class: "get" }, app)),
+        copied
+          ? el("div", {}, el("h3", {}, "Give it to your AI agent"), el("p", {}, "You have the code. Give this folder to Claude Code or Codex and ask it to put the tool on your desktop, in our design or yours."))
+          : el("div", {}, el("h3", {}, "Build it with your AI agent"), el("p", {}, "Get the code from our free Whop community. Claude Code or Codex turns it into your own app, in our design or yours."), el("a", { class: "btn btn-agent", href: window.Shelf.community, target: "_blank", rel: "noopener" }, "Get the code free"))),
       el("p", { class: "small" }, "Free to use, change and share. Just don’t sell it. ", el("a", { href: `${ROOT}tools/${t.id}/LICENSE.txt` }, "Licence"), " and ", el("a", { href: `${ROOT}tools/${t.id}/CREDITS.txt` }, "Credits"), t.libs.length ? ". This tool is built on other people’s work, and they’re all listed there." : ""));
-  };
-  const read = async (path, as = "text") => { const r = await fetch(ROOT + path); if (!r.ok) throw new Error(path); return as === "text" ? r.text() : new Uint8Array(await r.arrayBuffer()); };
-  const localCopy = () => { if (location.protocol !== "file:") return false; toast("You already have it. This page is running from a folder on your computer."); return true; };
-  const LIBFILES = { "pdf-lib": ["pdf-lib.min.js", "licenses/pdf-lib.txt", "licenses/culori.txt", "licenses/fflate.txt", "licenses/node-html-better-parser.txt", "licenses/html-entities.txt", "licenses/tslib.txt"], pdfjs: ["pdf.min.js", "pdf.worker.min.js", "licenses/pdfjs.txt"], fflate: ["fflate.js", "licenses/fflate.txt"], mp4: ["mp4-muxer.js", "licenses/mp4-muxer.txt"], gifenc: ["gifenc.js", "licenses/gifenc.txt"], qrcode: ["qrcode.js", "licenses/qrcode-generator.txt"], jsqr: ["jsQR.js", "licenses/jsqr.txt"], marked: ["marked.umd.js", "licenses/marked.txt"], barcode: ["JsBarcode.all.min.js", "licenses/jsbarcode.txt"], upng: ["UPNG.js", "pako.min.js", "licenses/upng.txt", "licenses/pako.txt"], yaml: ["js-yaml.js", "licenses/js-yaml.txt"], sql: ["sql-wasm-inline.js", "licenses/sql-js.txt"] };
-  // Every file one tool needs to run by itself.
-  const parts = (t) => {
-    // Results with more than one file are zipped, and PDFs are previewed, so those parts always go along.
-    const libs = new Set([...t.libs, "fflate", ...(t.libs.includes("pdf-lib") ? ["pdfjs"] : [])]); const ours = [spec[t.id]?.sample].flat(); if (ours.some((x) => /^pdf/.test(x))) { libs.add("pdf-lib"); libs.add("pdfjs"); } // our samples are made on the spot
-    return [...new Set([`tools/${t.id}/index.html`, `tools/${t.id}/tool.js`, `tools/${t.id}/icon.webp`, `tools/${t.id}/LICENSE.txt`, `tools/${t.id}/CREDITS.txt`, "workshop/shop.css", "workshop/shop.js", "workshop/kit.js", "workshop/list.js", "workshop/samples.js", "assets/fonts/Gabarito.woff2", "assets/fonts/Onest.woff2", "assets/fonts/Gabarito-OFL.txt", "assets/fonts/Onest-OFL.txt", "assets/img/otto-lid.webp", "assets/img/otto-body.webp", "assets/img/otto-closed.webp", "assets/logo/mark.svg", ...[...libs].flatMap((l) => LIBFILES[l].map((f) => `workshop/vendor/${f}`))])];
-  };
-  const steps = () => window.Shelf.setup.map((s, i) => `${i + 1}. ${s}`).join("\n");
-  const pack = async (t, btn) => {
-    if (localCopy()) return;
-    btn.disabled = true; btn.dataset.was ||= btn.textContent; btn.textContent = "Packing…";
-    try {
-      const files = await Promise.all(parts(t).map(async (p) => {
-        let d = await read(p, "bytes");
-        if (p.endsWith("index.html")) d = new TextEncoder().encode(new TextDecoder().decode(d).replace("<body ", `<body data-only="${t.id}" `).replace(/<!-- SITE:START -->[\s\S]*?<!-- SITE:END -->/g, ""));
-        return { name: p, blob: new Blob([d]) };
-      }));
-      files.push({ name: `Open ${t.name}.html`, blob: new Blob([`<!doctype html><meta charset="utf-8"><title>${esc(t.name)}</title><meta http-equiv="refresh" content="0;url=tools/${t.id}/index.html"><a href="tools/${t.id}/index.html">Open ${esc(t.name)}</a>`]) }, { name: "READ ME.txt", blob: new Blob([`${t.name}\n${t.line}\n\nDouble-click "Open ${t.name}.html". That's all. It works with no internet.\nTo put it on your desktop, right-click that file and make a shortcut.\n\nOr give this folder to your AI agent, such as Claude Code or Codex, and ask it to put the tool on your desktop.\n\nFor the agent:\n${steps()}\n\nThe tool itself is in tools/${t.id}/tool.js. Shared helpers are in workshop/kit.js.\nFree to use, change and share. Just don't sell it. See tools/${t.id}/LICENSE.txt and CREDITS.txt.\n`]) });
-      Kit.get(await Kit.zip(files), `${t.id}.zip`); btn.textContent = "Downloaded";
-    } catch { toast("The download didn’t work. Check your connection and try again."); btn.textContent = btn.dataset.was; }
-    btn.disabled = false; setTimeout(() => { btn.textContent = btn.dataset.was; }, 2000);
-  };
-  const forAgent = async (t, own) => {
-    if (location.protocol === "file:") { toast(`Give your agent this folder and ask it to start with ${only ? "READ ME.txt" : "AGENTS.md"}.`); return ""; }
-    try {
-      const [code, kit, lic, cred] = await Promise.all([read(`tools/${t.id}/tool.js`), read("workshop/kit.js"), read(`tools/${t.id}/LICENSE.txt`), read(`tools/${t.id}/CREDITS.txt`)]);
-      return `Build me my own desktop version of this tool: ${t.name}. ${t.line}\n\nWhat I want\n- An app that runs on my own computer, with no account, no upload and no internet needed.\n- An icon on my desktop that opens it.\n- Drag and drop where files make sense, a progress bar, and errors in plain words.\n${own ? "- My own design. Ask me about colours, fonts and feel before you start." : "- Keep the original look: flat sky blue #bfe0ff, orange #ff6b1a, yellow #ffcf33 and ink #0e1626, big rounded buttons, Gabarito for headings and Onest for text."}\n- Test it with real files before you tell me it is done.\n\nHow to set it up\n${steps()}\n\nThe finished tool\nIt already works as a plain folder. Download these files once and keep the same folders. The app must not load anything from the internet after that.\n${parts(t).map((p) => `- ${p}: ${new URL(ROOT + p, location.href).href}`).join("\n")}\n- In the tool's index.html, add data-only="${t.id}" to the <body> tag and delete everything from each <!-- SITE:START --> to the next <!-- SITE:END -->. That removes the links to our website.\n- If you can't reach those addresses, ask me to press "Take the files" on the tool's page and give you the folder.\n\nHow the code works\n- tool.js describes the tool: its options, and run(files, options, job), which returns { files, text, stats }.\n- kit.js holds the helpers it calls. Kit.need("name") loads an outside library from workshop/vendor/. Those files are in the list above. Don't fetch other versions.\n${window.Shelf.repo ? `- All of the code is at ${window.Shelf.repo}\n` : ""}- Keep the licence and credits below with your copy, even if you change the name and the look. It must not be sold.\n\n===== tool.js =====\n${code}\n===== kit.js =====\n${kit}\n===== LICENSE.txt =====\n${lic}\n===== CREDITS.txt =====\n${cred}`;
-    } catch { toast("That didn’t copy. Check your connection and try again."); return ""; }
   };
 
   /* ---------- Buttons on the home page ---------- */
@@ -651,7 +624,7 @@
   press("[data-do=paste]", async () => { try { const t = await navigator.clipboard.readText(); if (t.trim()) feed([textFile(t)]); else toast("Your clipboard is empty. Copy something first."); } catch { toast("Press Ctrl+V, or Cmd+V on a Mac, and Otto will catch it."); } });
   press("[data-do=empty]", empty);
   press("[data-sample]", async (e) => { const b = e.currentTarget; const r = b.getBoundingClientRect(); b.disabled = true; try { feed(await samples(b.dataset.sample), r.left + r.width / 2, r.top); } finally { b.disabled = false; } });
-  const MADE = ["time", "budget", "flow", "board", "play", "links", "launch"]; // work, not settings, so "Forget my settings" leaves it
+  const MADE = ["time", "budget", "flow", "board", "play", "links", "launch", "habit-tracker", "ebook-reader"]; // work, not settings, so "Forget my settings" leaves it
   press("[data-do=forget]", () => { try { Object.keys(localStorage).filter((k) => k.startsWith("workshop:") && !MADE.includes(k.slice(9))).forEach((k) => localStorage.removeItem(k)); } catch { /* nothing stored */ } toast("Forgotten. Your settings and recent tools are gone. Anything you made is still here."); paintRecent(); });
   const paintRecent = () => { const box = $("#recent"); if (!box) return; const r = store.read("recent", []).map((x) => byId[x]).filter(Boolean); box.hidden = !r.length; $("ul", box)?.replaceChildren(...r.map((t) => el("li", {}, el("a", { href: `#${t.id}`, "data-tool": t.id }, el("img", { src: icon(t), width: "320", height: "320", alt: "" }), t.name)))); };
 

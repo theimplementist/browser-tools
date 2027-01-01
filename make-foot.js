@@ -22,8 +22,8 @@ const legal = [["privacy", "Privacy"], ["terms", "Terms"], ["cookies", "Cookies"
 
 // root: the way back to the site folder. top: where the logo goes. line: the closing words. here: this page, if it is in the list.
 module.exports = ({ root = "", top = `${root}index.html`, line, here = "", shop = false }) => {
-  const link = (to, name) => `<li><a href="${root}${to}"${to === here ? ' aria-current="page"' : ""}>${name}</a></li>`;
-  const small = [...(legal.length ? [["index.html#code", "How the code works"], ["index.html#email", "Get new releases"]] : []), ...legal.map(([f, n]) => [`${f}.html`, n]), ["LICENSE.txt", "Licence"], ["CREDITS.txt", "Credits"]];
+  const link = (to, name) => `<li><a href="${/^https:/.test(to) ? "" : root}${to}"${to === here ? ' aria-current="page"' : ""}>${name}</a></li>`;
+  const small = [...(legal.length ? [["index.html#code", "How the code works"], ["https://theopensourced.substack.com/subscribe", "Get new releases"]] : []), ...legal.map(([f, n]) => [`${f}.html`, n]), ["LICENSE.txt", "Licence"], ["CREDITS.txt", "Credits"]];
   const stand = STAND.map(([id, x, y, size]) => {
     const t = tools.find((q) => q.id === id);
     if (!t) throw new Error(`make-foot.js: there is no tool called ${id}`);

@@ -1,7 +1,7 @@
 {
   "name": "PDF Splitter",
   "short_name": "PDF Splitter",
-  "description": "Takes pages out, or cuts one PDF into many.",
+  "description": "Takes pages out, or cuts one PDF into many, by page, word or size.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

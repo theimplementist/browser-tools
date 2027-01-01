@@ -1,0 +1,384 @@
+<!doctype html>
+<!-- Written by make-tools.js. Change that file, or workshop/, not this one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uptime and SLA calculator, free | Uptime and Capacity Sums</title>
+<meta name="description" content="Uptime and SLA calculator, free in your browser with Uptime and Capacity Sums. How much downtime 99.9% really is. No account.">
+<meta name="theme-color" content="#bfe0ff">
+<link rel="icon" href="icon.webp" type="image/webp">
+<!-- SITE:START --><link rel="stylesheet" href="../../workshop/foot.css"><link rel="manifest" href="app.webmanifest"><script src="../../workshop/app.js"></script><!-- SITE:END -->
+<link rel="stylesheet" href="../../workshop/shop.css">
+</head>
+<body data-root="../../" data-tool="uptime-sums" data-title="The workshop: free tools that run on your computer">
+<a class="skip" href="#main">Skip to content</a>
+<!-- SITE:START -->
+<header class="nav">
+  <div class="wrap nav-row">
+    <a class="home-link" href="../../index.html" aria-label="The Open Sourced, home page"><img class="wordmark" src="../../assets/logo/wordmark.svg" width="831" height="116" alt=""></a>
+    <button class="btn" type="button" data-do="find">Find a tool <kbd>Ctrl K</kbd></button>
+  </div>
+</header>
+<!-- SITE:END -->
+<main id="main">
+<noscript><p class="wrap" style="padding-top:6rem">These tools run inside your browser, so they need JavaScript switched on.</p></noscript>
+
+<section class="feed" id="home" aria-labelledby="home-title" hidden>
+  <div class="feed-copy wrap">
+    <h2 id="home-title" tabindex="-1">Feed Otto a file.</h2>
+    <p class="lede" id="home-line">Then pick a tool. No account, no subscription, and your files never leave your computer.</p>
+    <div class="when-idle">
+      <div class="actions">
+        <button class="btn btn-lg" type="button" data-do="choose">Choose a file</button>
+        <button class="btn btn-lg btn-quiet" type="button" data-do="paste">Paste some text</button>
+      </div>
+      <p class="tries">No file handy? Try <button class="link" type="button" data-sample="photo">a photo</button> <button class="link" type="button" data-sample="pdf">a PDF</button> <button class="link" type="button" data-sample="sound">a tune</button> <button class="link" type="button" data-sample="video">a video</button></p>
+    </div>
+    <div class="when-full">
+      <div class="holding" id="holding"></div>
+      <div class="actions"><button class="btn btn-quiet" type="button" data-do="empty">Spit it out</button></div>
+    </div>
+  </div>
+  <div class="feed-stage">
+    <!-- SITE:START --><div class="floaters"><a href="../../tools/photo-filters/index.html" data-tool="photo-filters" aria-label="Photo Filters"><img src="../../tools/photo-filters/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/pdf-joiner/index.html" data-tool="pdf-joiner" aria-label="PDF Joiner"><img src="../../tools/pdf-joiner/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/video-trimmer/index.html" data-tool="video-trimmer" aria-label="Video Trimmer"><img src="../../tools/video-trimmer/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/text-finder/index.html" data-tool="text-finder" aria-label="Text Finder"><img src="../../tools/text-finder/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/colour-lab/index.html" data-tool="colour-lab" aria-label="Colour Lab"><img src="../../tools/colour-lab/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/fake-data/index.html" data-tool="fake-data" aria-label="Fake Data"><img src="../../tools/fake-data/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/audio-trimmer/index.html" data-tool="audio-trimmer" aria-label="Audio Trimmer"><img src="../../tools/audio-trimmer/icon.webp" width="320" height="320" alt=""></a><a href="../../tools/timer/index.html" data-tool="timer" aria-label="Tomato Timer"><img src="../../tools/timer/icon.webp" width="320" height="320" alt=""></a></div><!-- SITE:END -->
+    <button class="feed-otto" type="button" data-do="choose" aria-label="Otto the mascot. Choose a file to feed him"><span class="otto-in" id="otto"><img class="otto-lid" src="../../assets/img/otto-lid.webp" width="784" height="870" alt=""><img class="otto-body" src="../../assets/img/otto-body.webp" width="784" height="870" alt=""><img class="otto-closed" src="../../assets/img/otto-closed.webp" width="784" height="870" alt=""></span></button>
+  </div>
+  <div class="when-full wrap"><ul class="shelf picks" id="picks"></ul></div>
+</section>
+
+<section class="bench" id="bench" aria-labelledby="bench-title">
+  <div class="wrap"><div class="bench-top"><img class="bench-icon" src="icon.webp" width="320" height="320" alt=""><div class="bench-name"><h1 id="bench-title">Uptime and Capacity Sums <span class="job">Uptime and SLA calculator</span></h1><p class="lede">How much downtime 99.9% really is.</p></div></div></div>
+</section>
+<!-- SITE:START -->
+<section class="recent home-only" id="recent" aria-labelledby="recent-title" hidden><div class="wrap"><h2 id="recent-title">Used lately</h2><ul></ul></div></section>
+
+<section class="shelves home-only" id="shelves" aria-labelledby="shelves-title" hidden>
+  <div class="wrap">
+    <h2 id="shelves-title">Everything on the shelf</h2>
+    <p class="lede">178 tools that do 1194 jobs between them.</p>
+    <button class="btn btn-lg" type="button" data-do="find">Find a tool</button>
+    <ul class="near rooms-list"><li><a href="../../tools/image-tools/index.html">Free image tools</a></li><li><a href="../../tools/pdf-tools/index.html">Free PDF tools</a></li><li><a href="../../tools/audio-video-tools/index.html">Free audio and video tools</a></li><li><a href="../../tools/text-tools/index.html">Free text and writing tools</a></li><li><a href="../../tools/developer-tools/index.html">Free developer tools</a></li><li><a href="../../tools/everyday-tools/index.html">Free everyday tools</a></li><li><a href="../../tools/startup-money-tools/index.html">Free startup money tools</a></li><li><a href="../../tools/marketing-tools/index.html">Free marketing tools</a></li><li><a href="../../tools/team-planning-tools/index.html">Free team and planning tools</a></li></ul>
+    <div class="room" id="room-pictures">
+      <div class="room-head"><h3>Pictures</h3><p class="lede">Shrink them, crop them, put sunglasses on them.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/image-shrinker/index.html" data-tool="image-shrinker"><img src="../../tools/image-shrinker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Image Shrinker</strong><span>Makes picture files smaller. They look the same.</span></a></li>
+        <li><a href="../../tools/image-converter/index.html" data-tool="image-converter"><img src="../../tools/image-converter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Image Converter</strong><span>Turns pictures into JPG, PNG, WebP, AVIF, GIF or text code. Opens HEIC too.</span></a></li>
+        <li><a href="../../tools/image-resizer/index.html" data-tool="image-resizer"><img src="../../tools/image-resizer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Image Resizer</strong><span>Any size you like. Turns and crops a whole pile too.</span></a></li>
+        <li><a href="../../tools/crop-and-turn/index.html" data-tool="crop-and-turn"><img src="../../tools/crop-and-turn/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Crop and Turn</strong><span>Crop, turn, skew, tile, add space or cut a circle or star.</span></a></li>
+        <li><a href="../../tools/photo-filters/index.html" data-tool="photo-filters"><img src="../../tools/photo-filters/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Photo Filters</strong><span>Thirty-three looks, plus light and colour controls.</span></a></li>
+        <li><a href="../../tools/background-remover/index.html" data-tool="background-remover"><img src="../../tools/background-remover/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Plain Background Remover</strong><span>Rubs out plain backgrounds, green screens and the paper behind a signature.</span></a></li>
+        <li><a href="../../tools/picture-hider/index.html" data-tool="picture-hider"><img src="../../tools/picture-hider/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Picture Hider</strong><span>Covers names, faces and numbers for good.</span></a></li>
+        <li><a href="../../tools/photo-privacy/index.html" data-tool="photo-privacy"><img src="../../tools/photo-privacy/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Photo Privacy</strong><span>Shows what a photo says about you, then takes it off.</span></a></li>
+        <li><a href="../../tools/screenshot-framer/index.html" data-tool="screenshot-framer"><img src="../../tools/screenshot-framer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Screenshot Framer</strong><span>Puts a screenshot in a browser, a phone or a laptop.</span></a></li>
+        <li><a href="../../tools/image-joiner/index.html" data-tool="image-joiner"><img src="../../tools/image-joiner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Image Joiner</strong><span>Joins pictures side by side, in a stack or in a grid.</span></a></li>
+        <li><a href="../../tools/image-slicer/index.html" data-tool="image-slicer"><img src="../../tools/image-slicer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Image Slicer</strong><span>Cuts one picture into an even grid of pieces.</span></a></li>
+        <li><a href="../../tools/words-on-pictures/index.html" data-tool="words-on-pictures"><img src="../../tools/words-on-pictures/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Words on Pictures</strong><span>Memes, captions and watermarks.</span></a></li>
+        <li><a href="../../tools/post-maker/index.html" data-tool="post-maker"><img src="../../tools/post-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Post Maker</strong><span>Pictures for posts, link previews and thumbnails, with your words on.</span></a></li>
+        <li><a href="../../tools/drawing-opener/index.html" data-tool="drawing-opener"><img src="../../tools/drawing-opener/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Drawing Opener</strong><span>Opens DXF drawings and saves them as a PDF, SVG or PNG.</span></a></li>
+        <li><a href="../../tools/colour-picker/index.html" data-tool="colour-picker"><img src="../../tools/colour-picker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Picture Colours</strong><span>Pulls the main colours out of a picture, or any one pixel.</span></a></li>
+        <li><a href="../../tools/app-icon-maker/index.html" data-tool="app-icon-maker"><img src="../../tools/app-icon-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>App Icon Maker</strong><span>Every icon size a website or an app needs, from one picture or one letter.</span></a></li>
+        <li><a href="../../tools/gif-maker/index.html" data-tool="gif-maker"><img src="../../tools/gif-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>GIF Maker</strong><span>Makes GIFs from pictures or a video, and gets the pictures back out.</span></a></li>
+        <li><a href="../../tools/text-art/index.html" data-tool="text-art"><img src="../../tools/text-art/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Text Art</strong><span>Types your picture out in letters.</span></a></li>
+        <li><a href="../../tools/screenshot-marker/index.html" data-tool="screenshot-marker"><img src="../../tools/screenshot-marker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Screenshot Marker</strong><span>Points things out on a picture: arrows, boxes, labels, step numbers and covered-up parts.</span></a></li>
+        <li><a href="../../tools/colour-swapper/index.html" data-tool="colour-swapper"><img src="../../tools/colour-swapper/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Colour Swapper</strong><span>Swaps one colour for another, clears a colour, or gives the whole picture one or two colours.</span></a></li>
+        <li><a href="../../tools/picture-inspector/index.html" data-tool="picture-inspector"><img src="../../tools/picture-inspector/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Picture Inspector</strong><span>Measures a picture: size, shape, colours, sharpness, and what changed between two pictures.</span></a></li>
+        <li><a href="../../tools/test-pictures/index.html" data-tool="test-pictures"><img src="../../tools/test-pictures/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Test Pictures</strong><span>Makes stand-in pictures and test patterns at any size you type.</span></a></li>
+        <li><a href="../../tools/stamp-maker/index.html" data-tool="stamp-maker"><img src="../../tools/stamp-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Stamp Maker</strong><span>Draws round stamps, box stamps, date stamps and wax seals to put on your own papers.</span></a></li>
+        <li><a href="../../tools/avatar-maker/index.html" data-tool="avatar-maker"><img src="../../tools/avatar-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Avatar Maker</strong><span>Makes a profile picture from your initials, your name, a drawn face or your own photo.</span></a></li>
+        <li><a href="../../tools/colour-blindness/index.html" data-tool="colour-blindness"><img src="../../tools/colour-blindness/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Colour Blindness Checker</strong><span>Shows a picture the way colour-blind people see it, and finds colours that look too alike.</span></a></li>
+        <li><a href="../../tools/picture-tracer/index.html" data-tool="picture-tracer"><img src="../../tools/picture-tracer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Picture Tracer</strong><span>Turns a picture into clean shapes that stay sharp at any size.</span></a></li>
+        <li><a href="../../tools/fractal-studio/index.html" data-tool="fractal-studio"><img src="../../tools/fractal-studio/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Fractal Studio</strong><span>Draws patterns that repeat themselves the closer you look.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-pdfs">
+      <div class="room-head"><h3>PDFs</h3><p class="lede">The paperwork that paper invented to get even.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/pdf-joiner/index.html" data-tool="pdf-joiner"><img src="../../tools/pdf-joiner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Joiner</strong><span>Many PDFs and pictures in, one PDF out.</span></a></li>
+        <li><a href="../../tools/pdf-pages/index.html" data-tool="pdf-pages"><img src="../../tools/pdf-pages/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Pages</strong><span>Move, turn, copy and delete pages by hand.</span></a></li>
+        <li><a href="../../tools/pdf-splitter/index.html" data-tool="pdf-splitter"><img src="../../tools/pdf-splitter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Splitter</strong><span>Takes pages out, or cuts one PDF into many, by page, word or size.</span></a></li>
+        <li><a href="../../tools/pdf-shrinker/index.html" data-tool="pdf-shrinker"><img src="../../tools/pdf-shrinker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Shrinker</strong><span>Shrinks the pictures inside, or fits a size you type.</span></a></li>
+        <li><a href="../../tools/pdf-to-pictures/index.html" data-tool="pdf-to-pictures"><img src="../../tools/pdf-to-pictures/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF to Pictures</strong><span>Every page as a picture, or just the pictures inside.</span></a></li>
+        <li><a href="../../tools/pdf-to-text/index.html" data-tool="pdf-to-text"><img src="../../tools/pdf-to-text/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF to Text</strong><span>Gets the words out, or the tables as a spreadsheet.</span></a></li>
+        <li><a href="../../tools/pdf-stamper/index.html" data-tool="pdf-stamper"><img src="../../tools/pdf-stamper/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Stamper</strong><span>Page numbers, watermarks, pictures, headers, footers and dates.</span></a></li>
+        <li><a href="../../tools/pdf-signer/index.html" data-tool="pdf-signer"><img src="../../tools/pdf-signer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Signer</strong><span>Draw your name, type words or add a tick, then put them on the page.</span></a></li>
+        <li><a href="../../tools/pdf-locker/index.html" data-tool="pdf-locker"><img src="../../tools/pdf-locker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Locker</strong><span>Puts a password on, or takes off one you know.</span></a></li>
+        <li><a href="../../tools/pdf-blackout/index.html" data-tool="pdf-blackout"><img src="../../tools/pdf-blackout/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Blackout</strong><span>Hides words for good. Not just a black box on top.</span></a></li>
+        <li><a href="../../tools/pdf-maker/index.html" data-tool="pdf-maker"><img src="../../tools/pdf-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Maker</strong><span>Makes a PDF from pictures, text, Office files, e-books or a web page.</span></a></li>
+        <li><a href="../../tools/pdf-booklet/index.html" data-tool="pdf-booklet"><img src="../../tools/pdf-booklet/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Layout</strong><span>Several pages on a sheet, a foldable booklet, new sizes and margins.</span></a></li>
+        <li><a href="../../tools/pdf-editor/index.html" data-tool="pdf-editor"><img src="../../tools/pdf-editor/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Editor</strong><span>Changes words that are already in a PDF. Press them and type.</span></a></li>
+        <li><a href="../../tools/form-filler/index.html" data-tool="form-filler"><img src="../../tools/form-filler/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Form Filler</strong><span>Fills in PDF forms, even flat ones with no boxes.</span></a></li>
+        <li><a href="../../tools/paper-scanner/index.html" data-tool="paper-scanner"><img src="../../tools/paper-scanner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Paper Scanner</strong><span>Photos of paper in, flat clean pages out.</span></a></li>
+        <li><a href="../../tools/scan-reader/index.html" data-tool="scan-reader"><img src="../../tools/scan-reader/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Scan Reader</strong><span>Reads the words in scans and photos, so you can search and copy them.</span></a></li>
+        <li><a href="../../tools/pdf-converter/index.html" data-tool="pdf-converter"><img src="../../tools/pdf-converter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Converter</strong><span>Turns a PDF into Word, PowerPoint or an e-book.</span></a></li>
+        <li><a href="../../tools/pdf-chain/index.html" data-tool="pdf-chain"><img src="../../tools/pdf-chain/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Chain</strong><span>Does several PDF jobs in a row, and remembers the steps.</span></a></li>
+        <li><a href="../../tools/pdf-recolour/index.html" data-tool="pdf-recolour"><img src="../../tools/pdf-recolour/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Recolour</strong><span>Dark pages, warm pages, greys, or white on black.</span></a></li>
+        <li><a href="../../tools/pdf-details/index.html" data-tool="pdf-details"><img src="../../tools/pdf-details/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Details</strong><span>See and change the title, author and dates a PDF carries.</span></a></li>
+        <li><a href="../../tools/pdf-fixer/index.html" data-tool="pdf-fixer"><img src="../../tools/pdf-fixer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Fixer</strong><span>Mends PDFs that won’t open.</span></a></li>
+        <li><a href="../../tools/privacy-checker/index.html" data-tool="privacy-checker"><img src="../../tools/privacy-checker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Privacy Checker</strong><span>Finds card numbers, IDs, emails and phone numbers, then blacks them out.</span></a></li>
+        <li><a href="../../tools/pdf-asker/index.html" data-tool="pdf-asker"><img src="../../tools/pdf-asker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Asker</strong><span>Ask a question and see where the document answers it.</span></a></li>
+        <li><a href="../../tools/pdf-reader-aloud/index.html" data-tool="pdf-reader-aloud"><img src="../../tools/pdf-reader-aloud/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>PDF Reader</strong><span>Reads a PDF out loud and shows you where it is.</span></a></li>
+        <li><a href="../../tools/page-writer/index.html" data-tool="page-writer"><img src="../../tools/page-writer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Page Writer</strong><span>A plain page to write on, saved as a PDF.</span></a></li>
+        <li><a href="../../tools/handwriter/index.html" data-tool="handwriter"><img src="../../tools/handwriter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Handwriter</strong><span>Writes your words out by hand. Even your own hand.</span></a></li>
+        <li><a href="../../tools/thumbprint-maker/index.html" data-tool="thumbprint-maker"><img src="../../tools/thumbprint-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Thumbprint Maker</strong><span>Lifts a thumbprint, signature or rubber stamp off a photo.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-media">
+      <div class="room-head"><h3>Sound and video</h3><p class="lede">Cut the bit where you say “um”.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/audio-trimmer/index.html" data-tool="audio-trimmer"><img src="../../tools/audio-trimmer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Audio Trimmer</strong><span>Cut a piece out of a sound, or the sound out of a video.</span></a></li>
+        <li><a href="../../tools/audio-fixer/index.html" data-tool="audio-fixer"><img src="../../tools/audio-fixer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Audio Fixer</strong><span>Louder, faster, deeper, backwards, or without the silences.</span></a></li>
+        <li><a href="../../tools/audio-joiner/index.html" data-tool="audio-joiner"><img src="../../tools/audio-joiner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Audio Joiner</strong><span>Puts sounds end to end, with a smooth join.</span></a></li>
+        <li><a href="../../tools/video-trimmer/index.html" data-tool="video-trimmer"><img src="../../tools/video-trimmer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Video Trimmer</strong><span>Trim, mute, turn, flip, speed up or slow down.</span></a></li>
+        <li><a href="../../tools/video-shrinker/index.html" data-tool="video-shrinker"><img src="../../tools/video-shrinker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Video Shrinker</strong><span>Smaller files, new sizes, or cropped for your phone. Saves an MP4.</span></a></li>
+        <li><a href="../../tools/transcriber/index.html" data-tool="transcriber"><img src="../../tools/transcriber/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Transcriber</strong><span>Writes down what people say in a recording or video, in 73 languages.</span></a></li>
+        <li><a href="../../tools/recorder/index.html" data-tool="recorder"><img src="../../tools/recorder/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Recorder</strong><span>Records your screen, your camera or your voice.</span></a></li>
+        <li><a href="../../tools/noise-maker/index.html" data-tool="noise-maker"><img src="../../tools/noise-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Noise Maker</strong><span>Tones, sweeps, hiss, phone beeps and a metronome.</span></a></li>
+        <li><a href="../../tools/chapter-timestamps/index.html" data-tool="chapter-timestamps"><img src="../../tools/chapter-timestamps/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Chapter Timestamps</strong><span>Rough times in, neat chapters out.</span></a></li>
+        <li><a href="../../tools/subtitle-editor/index.html" data-tool="subtitle-editor"><img src="../../tools/subtitle-editor/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Subtitle Editor</strong><span>Fix timing, split, join and convert captions.</span></a></li>
+        <li><a href="../../tools/teleprompter/index.html" data-tool="teleprompter"><img src="../../tools/teleprompter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Teleprompter</strong><span>Your script scrolls while you look at the camera.</span></a></li>
+        <li><a href="../../tools/mic-camera-test/index.html" data-tool="mic-camera-test"><img src="../../tools/mic-camera-test/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Mic and Camera Test</strong><span>See if your mic, camera and speakers work before the call.</span></a></li>
+        <li><a href="../../tools/gif-editor/index.html" data-tool="gif-editor"><img src="../../tools/gif-editor/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>GIF Editor</strong><span>Speed up, turn round, trim or write on a GIF.</span></a></li>
+        <li><a href="../../tools/video-joiner/index.html" data-tool="video-joiner"><img src="../../tools/video-joiner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Video Joiner</strong><span>Put clips end to end, or next to each other.</span></a></li>
+        <li><a href="../../tools/subtitle-burner/index.html" data-tool="subtitle-burner"><img src="../../tools/subtitle-burner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Subtitle Burner</strong><span>Puts the words in the picture, so they show everywhere.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-words">
+      <div class="room-head"><h3>Words</h3><p class="lede">Paste a mess. Get sentences.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/text-cleaner/index.html" data-tool="text-cleaner"><img src="../../tools/text-cleaner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Text Cleaner</strong><span>Tidy spaces, change case, sort lines and drop repeats.</span></a></li>
+        <li><a href="../../tools/word-counter/index.html" data-tool="word-counter"><img src="../../tools/word-counter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Word Counter</strong><span>Words, letters, reading time and what fits in a post.</span></a></li>
+        <li><a href="../../tools/text-finder/index.html" data-tool="text-finder"><img src="../../tools/text-finder/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Text Finder</strong><span>Pulls out every link, email, number or hashtag.</span></a></li>
+        <li><a href="../../tools/fancy-text/index.html" data-tool="fancy-text"><img src="../../tools/fancy-text/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Fancy Text</strong><span>𝓢𝔀𝓲𝓻𝓵𝔂, 𝗯𝗼𝗹𝗱 and uʍop ǝpısdn letters for bios and posts.</span></a></li>
+        <li><a href="../../tools/text-compare/index.html" data-tool="text-compare"><img src="../../tools/text-compare/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Text Compare</strong><span>Two versions in, every difference marked.</span></a></li>
+        <li><a href="../../tools/markdown-writer/index.html" data-tool="markdown-writer"><img src="../../tools/markdown-writer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Markdown Writer</strong><span>Write on the left, see it on the right. Save as a web page.</span></a></li>
+        <li><a href="../../tools/code-scrambler/index.html" data-tool="code-scrambler"><img src="../../tools/code-scrambler/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Encoder</strong><span>Base64, links, Morse, binary and other secret languages, both ways.</span></a></li>
+        <li><a href="../../tools/writing-coach/index.html" data-tool="writing-coach"><img src="../../tools/writing-coach/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Writing Coach</strong><span>Reads your words and says what to change.</span></a></li>
+        <li><a href="../../tools/policy-writer/index.html" data-tool="policy-writer"><img src="../../tools/policy-writer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Policy Writer</strong><span>A plain first draft of the pages every site needs.</span></a></li>
+        <li><a href="../../tools/font-previewer/index.html" data-tool="font-previewer"><img src="../../tools/font-previewer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Font Previewer</strong><span>Shows your words in fonts you have, or in a font file you open.</span></a></li>
+        <li><a href="../../tools/read-aloud/index.html" data-tool="read-aloud"><img src="../../tools/read-aloud/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Read Aloud</strong><span>Hear your words read out, and see how long they take.</span></a></li>
+        <li><a href="../../tools/ebook-reader/index.html" data-tool="ebook-reader"><img src="../../tools/ebook-reader/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Ebook Reader</strong><span>Open an EPUB, read it, or take the words out.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-code">
+      <div class="room-head"><h3>Code and data</h3><p class="lede">For people who talk to computers all day.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/json-tidier/index.html" data-tool="json-tidier"><img src="../../tools/json-tidier/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>JSON Tidier</strong><span>Tidy, squash, check or convert JSON and YAML.</span></a></li>
+        <li><a href="../../tools/table-tamer/index.html" data-tool="table-tamer"><img src="../../tools/table-tamer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Table Tamer</strong><span>Opens a CSV, cleans it, charts it, and saves it as something else.</span></a></li>
+        <li><a href="../../tools/regex-tester/index.html" data-tool="regex-tester"><img src="../../tools/regex-tester/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Regex Tester</strong><span>Try a pattern and watch what it catches.</span></a></li>
+        <li><a href="../../tools/code-tidier/index.html" data-tool="code-tidier"><img src="../../tools/code-tidier/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Code Presser</strong><span>Irons HTML, CSS, SQL, XML and SVG, or squashes them flat.</span></a></li>
+        <li><a href="../../tools/password-maker/index.html" data-tool="password-maker"><img src="../../tools/password-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Password Maker</strong><span>Passwords, PINs, IDs, SSH keys and sign-in codes.</span></a></li>
+        <li><a href="../../tools/colour-lab/index.html" data-tool="colour-lab"><img src="../../tools/colour-lab/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Colour Lab</strong><span>Mix palettes, blends and paint, and check people can read them.</span></a></li>
+        <li><a href="../../tools/css-maker/index.html" data-tool="css-maker"><img src="../../tools/css-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>CSS Maker</strong><span>Shadows, gradients, corners, glass and patterns. Copy the code.</span></a></li>
+        <li><a href="../../tools/code-camera/index.html" data-tool="code-camera"><img src="../../tools/code-camera/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Code Camera</strong><span>Turns code into a picture worth posting.</span></a></li>
+        <li><a href="../../tools/fake-data/index.html" data-tool="fake-data"><img src="../../tools/fake-data/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Fake Data</strong><span>Pretend people, orders and dates for testing.</span></a></li>
+        <li><a href="../../tools/link-lab/index.html" data-tool="link-lab"><img src="../../tools/link-lab/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Link Lab</strong><span>Cleans tracking off links, reads them, and builds tagged ones.</span></a></li>
+        <li><a href="../../tools/request-maker/index.html" data-tool="request-maker"><img src="../../tools/request-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Request Maker</strong><span>Writes and sends web requests, and explains the answers.</span></a></li>
+        <li><a href="../../tools/server-helper/index.html" data-tool="server-helper"><img src="../../tools/server-helper/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Server Helper</strong><span>Cron times, file permissions, and the sums behind networks.</span></a></li>
+        <li><a href="../../tools/git-helper/index.html" data-tool="git-helper"><img src="../../tools/git-helper/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Git Helper</strong><span>The right command, commit message, branch or version number.</span></a></li>
+        <li><a href="../../tools/playground/index.html" data-tool="playground"><img src="../../tools/playground/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Playground</strong><span>Type HTML, CSS and JavaScript and watch it run.</span></a></li>
+        <li><a href="../../tools/device-check/index.html" data-tool="device-check"><img src="../../tools/device-check/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Device Check</strong><span>Tests your keyboard and shows what your browser tells websites.</span></a></li>
+        <li><a href="../../tools/database-viewer/index.html" data-tool="database-viewer"><img src="../../tools/database-viewer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Database Viewer</strong><span>Opens a SQLite file: look, search, ask it in SQL and save as CSV.</span></a></li>
+        <li><a href="../../tools/file-xray/index.html" data-tool="file-xray"><img src="../../tools/file-xray/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>File X-ray</strong><span>What a file really is, and everything hiding inside it.</span></a></li>
+        <li><a href="../../tools/time-machine/index.html" data-tool="time-machine"><img src="../../tools/time-machine/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Time Converter</strong><span>Computer time to human time, and days between dates.</span></a></li>
+        <li><a href="../../tools/changelog-maker/index.html" data-tool="changelog-maker"><img src="../../tools/changelog-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Changelog Page Maker</strong><span>Turn your updates into one tidy page.</span></a></li>
+        <li><a href="../../tools/site-file-maker/index.html" data-tool="site-file-maker"><img src="../../tools/site-file-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Site File Maker</strong><span>The small files every website needs.</span></a></li>
+        <li><a href="../../tools/fingerprint-checker/index.html" data-tool="fingerprint-checker"><img src="../../tools/fingerprint-checker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Fingerprint Checker</strong><span>Check a file is exactly the one you were promised.</span></a></li>
+        <li><a href="../../tools/bit-lab/index.html" data-tool="bit-lab"><img src="../../tools/bit-lab/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Bit Lab</strong><span>Flip, shift and count the ones and noughts.</span></a></li>
+        <li><a href="../../tools/uptime-sums/index.html" data-tool="uptime-sums"><img src="../../tools/uptime-sums/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Uptime and Capacity Sums</strong><span>How much downtime 99.9% really is.</span></a></li>
+        <li><a href="../../tools/web-security-records/index.html" data-tool="web-security-records"><img src="../../tools/web-security-records/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Email and Web Security Records</strong><span>The lines that stop people pretending to be you.</span></a></li>
+        <li><a href="../../tools/project-file-writer/index.html" data-tool="project-file-writer"><img src="../../tools/project-file-writer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Project File Writer</strong><span>The files at the top of every good project.</span></a></li>
+        <li><a href="../../tools/csv-anonymiser/index.html" data-tool="csv-anonymiser"><img src="../../tools/csv-anonymiser/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>CSV Anonymiser</strong><span>Hide the names, keep the numbers.</span></a></li>
+        <li><a href="../../tools/design-tokens/index.html" data-tool="design-tokens"><img src="../../tools/design-tokens/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Design Tokens</strong><span>Turns one colour and two sizes into a full set for your code.</span></a></li>
+        <li><a href="../../tools/badge-maker/index.html" data-tool="badge-maker"><img src="../../tools/badge-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Badge Maker</strong><span>Makes small labels, awards and stickers as sharp drawings.</span></a></li>
+        <li><a href="../../tools/certificate-reader/index.html" data-tool="certificate-reader"><img src="../../tools/certificate-reader/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Certificate Reader</strong><span>See who a certificate is for, who signed it and when it runs out.</span></a></li>
+        <li><a href="../../tools/database-diagram/index.html" data-tool="database-diagram"><img src="../../tools/database-diagram/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Database Diagram</strong><span>Paste your CREATE TABLE lines and see how the tables join up.</span></a></li>
+        <li><a href="../../tools/log-viewer/index.html" data-tool="log-viewer"><img src="../../tools/log-viewer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Log Viewer</strong><span>Find what went wrong in a long log file.</span></a></li>
+        <li><a href="../../tools/number-sequences/index.html" data-tool="number-sequences"><img src="../../tools/number-sequences/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Number Sequences</strong><span>Primes, factors, Fibonacci and the next number in a row.</span></a></li>
+        <li><a href="../../tools/matrix-calculator/index.html" data-tool="matrix-calculator"><img src="../../tools/matrix-calculator/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Matrix Calculator</strong><span>Multiply, turn over and solve grids of numbers, with exact answers.</span></a></li>
+        <li><a href="../../tools/pixel-data-lab/index.html" data-tool="pixel-data-lab"><img src="../../tools/pixel-data-lab/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Pixel Data Lab</strong><span>Turn a picture into text your code can use.</span></a></li>
+        <li><a href="../../tools/qr-repair/index.html" data-tool="qr-repair"><img src="../../tools/qr-repair/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>QR Repair</strong><span>Reads faint, blurry or inside-out codes and draws a clean one.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-handy">
+      <div class="room-head"><h3>Handy things</h3><p class="lede">Small jobs, done before the kettle boils.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/file-zipper/index.html" data-tool="file-zipper"><img src="../../tools/file-zipper/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>File Zipper</strong><span>Packs files into a ZIP, or unpacks one.</span></a></li>
+        <li><a href="../../tools/file-locker/index.html" data-tool="file-locker"><img src="../../tools/file-locker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>File Locker</strong><span>Locks any file with a password, using strong encryption.</span></a></li>
+        <li><a href="../../tools/file-renamer/index.html" data-tool="file-renamer"><img src="../../tools/file-renamer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>File Renamer</strong><span>Gives a pile of files sensible names.</span></a></li>
+        <li><a href="../../tools/qr-maker/index.html" data-tool="qr-maker"><img src="../../tools/qr-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>QR Maker</strong><span>QR codes for links, Wi-Fi and contacts. Reads them too.</span></a></li>
+        <li><a href="../../tools/barcode-maker/index.html" data-tool="barcode-maker"><img src="../../tools/barcode-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Barcode Maker</strong><span>Barcodes for products, parcels and shelves. Reads them too.</span></a></li>
+        <li><a href="../../tools/invoice-maker/index.html" data-tool="invoice-maker"><img src="../../tools/invoice-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Invoice Maker</strong><span>Invoices, quotes, orders and receipts as a clean PDF.</span></a></li>
+        <li><a href="../../tools/unit-converter/index.html" data-tool="unit-converter"><img src="../../tools/unit-converter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Unit Converter</strong><span>Length, weight, heat, speed, space and file sizes.</span></a></li>
+        <li><a href="../../tools/calculator/index.html" data-tool="calculator"><img src="../../tools/calculator/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Money and Maths</strong><span>Any sum, from a tip to a mortgage, plus fractions, primes and BMI.</span></a></li>
+        <li><a href="../../tools/timer/index.html" data-tool="timer"><img src="../../tools/timer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Tomato Timer</strong><span>Focus time, a countdown and a stopwatch.</span></a></li>
+        <li><a href="../../tools/decider/index.html" data-tool="decider"><img src="../../tools/decider/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Decider</strong><span>Dice, coins, names from a hat. It takes the blame.</span></a></li>
+        <li><a href="../../tools/time-tracker/index.html" data-tool="time-tracker"><img src="../../tools/time-tracker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Time Tracker</strong><span>Start, stop, and see where the week went.</span></a></li>
+        <li><a href="../../tools/budget-planner/index.html" data-tool="budget-planner"><img src="../../tools/budget-planner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Budget Planner</strong><span>Give your money pots, then watch them. Reads your bank’s CSV.</span></a></li>
+        <li><a href="../../tools/link-page/index.html" data-tool="link-page"><img src="../../tools/link-page/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Link Page Maker</strong><span>One page with all your links, to put anywhere you like.</span></a></li>
+        <li><a href="../../tools/launch-page/index.html" data-tool="launch-page"><img src="../../tools/launch-page/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Launch Page Maker</strong><span>A one-page website for the thing you made.</span></a></li>
+        <li><a href="../../tools/flowchart-maker/index.html" data-tool="flowchart-maker"><img src="../../tools/flowchart-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Flowchart Maker</strong><span>Type the steps and it draws the chart.</span></a></li>
+        <li><a href="../../tools/whiteboard/index.html" data-tool="whiteboard"><img src="../../tools/whiteboard/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Whiteboard</strong><span>Draw, stick notes and join things up, alone or with someone else.</span></a></li>
+        <li><a href="../../tools/resume-maker/index.html" data-tool="resume-maker"><img src="../../tools/resume-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Resume Maker</strong><span>Fill in the boxes and get a tidy resume.</span></a></li>
+        <li><a href="../../tools/shop-till/index.html" data-tool="shop-till"><img src="../../tools/shop-till/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Shop Till</strong><span>Rings up sales, adds the tax and makes receipts.</span></a></li>
+        <li><a href="../../tools/file-sender/index.html" data-tool="file-sender"><img src="../../tools/file-sender/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>File Sender</strong><span>Sends files straight from your computer to someone else’s.</span></a></li>
+        <li><a href="../../tools/task-board/index.html" data-tool="task-board"><img src="../../tools/task-board/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Task Board</strong><span>A to-do list and board that stays on your computer.</span></a></li>
+        <li><a href="../../tools/recipe-scaler/index.html" data-tool="recipe-scaler"><img src="../../tools/recipe-scaler/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Recipe Scaler</strong><span>Change how many a recipe feeds, and swap cups, ovens and tins.</span></a></li>
+        <li><a href="../../tools/calendar-maker/index.html" data-tool="calendar-maker"><img src="../../tools/calendar-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Calendar Maker</strong><span>Month and year calendars, a week planner, and event files for any calendar app.</span></a></li>
+        <li><a href="../../tools/habit-tracker/index.html" data-tool="habit-tracker"><img src="../../tools/habit-tracker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Habit Tracker</strong><span>Tick off your habits each day, print a chart, or count a streak.</span></a></li>
+        <li><a href="../../tools/flashcards/index.html" data-tool="flashcards"><img src="../../tools/flashcards/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Flashcards</strong><span>Type questions and answers, then flip, test yourself or print them.</span></a></li>
+        <li><a href="../../tools/seating-chart/index.html" data-tool="seating-chart"><img src="../../tools/seating-chart/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Seating Chart</strong><span>Puts everyone at a table, with friends together and rivals apart.</span></a></li>
+        <li><a href="../../tools/bingo-maker/index.html" data-tool="bingo-maker"><img src="../../tools/bingo-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Bingo Maker</strong><span>Bingo cards from your own words or numbers, and a caller to run the game.</span></a></li>
+        <li><a href="../../tools/typing-test/index.html" data-tool="typing-test"><img src="../../tools/typing-test/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Typing Test</strong><span>Find out how fast you type, and practise the keys you miss.</span></a></li>
+        <li><a href="../../tools/screen-tester/index.html" data-tool="screen-tester"><img src="../../tools/screen-tester/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Screen Tester</strong><span>Fill your screen with plain colours and find the bad spots.</span></a></li>
+        <li><a href="../../tools/workout-timer/index.html" data-tool="workout-timer"><img src="../../tools/workout-timer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Workout Timer</strong><span>Work, rest and repeat, with a beep when it’s time to change.</span></a></li>
+        <li><a href="../../tools/spreadsheet-opener/index.html" data-tool="spreadsheet-opener"><img src="../../tools/spreadsheet-opener/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Spreadsheet Opener</strong><span>Look inside a spreadsheet without the program that made it.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-money">
+      <div class="room-head"><h3>Money and launch</h3><p class="lede">Sums for people with an idea and a bank balance.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/startup-numbers/index.html" data-tool="startup-numbers"><img src="../../tools/startup-numbers/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Startup Numbers</strong><span>Runway, MRR, churn and the rest, with the sums shown.</span></a></li>
+        <li><a href="../../tools/fundraising-sums/index.html" data-tool="fundraising-sums"><img src="../../tools/fundraising-sums/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Fundraising Sums</strong><span>Who owns what, before and after the money.</span></a></li>
+        <li><a href="../../tools/cash-flow/index.html" data-tool="cash-flow"><img src="../../tools/cash-flow/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Cash Flow Planner</strong><span>Money in, money out, and when it gets tight.</span></a></li>
+        <li><a href="../../tools/pricing-lab/index.html" data-tool="pricing-lab"><img src="../../tools/pricing-lab/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Pricing Lab</strong><span>Fees, discounts, price rises and a table to show them.</span></a></li>
+        <li><a href="../../tools/expense-splitter/index.html" data-tool="expense-splitter"><img src="../../tools/expense-splitter/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Expense Splitter</strong><span>Who paid, who owes, and the fewest payments to fix it.</span></a></li>
+        <li><a href="../../tools/investor-desk/index.html" data-tool="investor-desk"><img src="../../tools/investor-desk/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Investor Desk</strong><span>Keep track of investors and write to them.</span></a></li>
+        <li><a href="../../tools/launch-planner/index.html" data-tool="launch-planner"><img src="../../tools/launch-planner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Launch Planner</strong><span>What to do, in order, up to the big day.</span></a></li>
+        <li><a href="../../tools/name-generator/index.html" data-tool="name-generator"><img src="../../tools/name-generator/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Name Generator</strong><span>Names from your words. It doesn’t check if they’re taken.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-marketing">
+      <div class="room-head"><h3>Marketing and sales</h3><p class="lede">Get found, get read, get paid.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/ad-sums/index.html" data-tool="ad-sums"><img src="../../tools/ad-sums/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Ad and Test Sums</strong><span>Did it work, or was it luck?</span></a></li>
+        <li><a href="../../tools/keyword-mixer/index.html" data-tool="keyword-mixer"><img src="../../tools/keyword-mixer/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Keyword Mixer</strong><span>Mix lists of words into every phrase you need.</span></a></li>
+        <li><a href="../../tools/sales-planner/index.html" data-tool="sales-planner"><img src="../../tools/sales-planner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Sales Planner</strong><span>Deals, targets and what they pay you.</span></a></li>
+        <li><a href="../../tools/email-workbench/index.html" data-tool="email-workbench"><img src="../../tools/email-workbench/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Email Workbench</strong><span>Check, merge and plan emails. It sends nothing.</span></a></li>
+        <li><a href="../../tools/email-signature/index.html" data-tool="email-signature"><img src="../../tools/email-signature/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Email Signature Maker</strong><span>A neat sign-off to paste into your email.</span></a></li>
+        <li><a href="../../tools/tracking-plan/index.html" data-tool="tracking-plan"><img src="../../tools/tracking-plan/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Tracking Plan Maker</strong><span>Decide what to count before you count it.</span></a></li>
+        <li><a href="../../tools/export-analyser/index.html" data-tool="export-analyser"><img src="../../tools/export-analyser/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Export Analyser</strong><span>Drop in a shop, ads or bank export and see what matters.</span></a></li>
+        <li><a href="../../tools/post-hooks/index.html" data-tool="post-hooks"><img src="../../tools/post-hooks/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Post Hooks</strong><span>First lines that make people stop.</span></a></li>
+        <li><a href="../../tools/preview-box/index.html" data-tool="preview-box"><img src="../../tools/preview-box/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Preview Box</strong><span>See how it will look before you post it.</span></a></li>
+        <li><a href="../../tools/page-seo-check/index.html" data-tool="page-seo-check"><img src="../../tools/page-seo-check/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Page SEO Check</strong><span>Paste a page’s code and see what’s missing.</span></a></li>
+        <li><a href="../../tools/safe-zones/index.html" data-tool="safe-zones"><img src="../../tools/safe-zones/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Safe Zones</strong><span>Shows which parts of a picture may get covered or cut off.</span></a></li>
+        <li><a href="../../tools/business-card-maker/index.html" data-tool="business-card-maker"><img src="../../tools/business-card-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Business Card Maker</strong><span>Designs a card, adds a code people can scan, and lays out ten to print.</span></a></li>
+        <li><a href="../../tools/contact-card/index.html" data-tool="contact-card"><img src="../../tools/contact-card/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Contact Card</strong><span>Contact files and codes that save your details to a phone.</span></a></li>
+      </ul>
+    </div>
+    <div class="room" id="room-teams">
+      <div class="room-head"><h3>Teams and planning</h3><p class="lede">Decide it, write it down, get on with it.</p></div>
+      <ul class="shelf">
+        <li><a href="../../tools/support-desk/index.html" data-tool="support-desk"><img src="../../tools/support-desk/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Support Desk Kit</strong><span>Saved replies, incident notes, NPS and staffing.</span></a></li>
+        <li><a href="../../tools/strategy-canvases/index.html" data-tool="strategy-canvases"><img src="../../tools/strategy-canvases/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Strategy Canvases</strong><span>Your plan on one page you can print.</span></a></li>
+        <li><a href="../../tools/product-planner/index.html" data-tool="product-planner"><img src="../../tools/product-planner/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Product Planner</strong><span>Decide what to build next, and write it down.</span></a></li>
+        <li><a href="../../tools/decision-boards/index.html" data-tool="decision-boards"><img src="../../tools/decision-boards/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Decision Boards</strong><span>Weigh it up, then stop worrying about it.</span></a></li>
+        <li><a href="../../tools/team-delivery/index.html" data-tool="team-delivery"><img src="../../tools/team-delivery/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Team Delivery Kit</strong><span>How much fits in the sprint, and who gets the 3am call.</span></a></li>
+        <li><a href="../../tools/hiring-kit/index.html" data-tool="hiring-kit"><img src="../../tools/hiring-kit/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Hiring Kit</strong><span>Write the job, score people fairly, make the offer.</span></a></li>
+        <li><a href="../../tools/team-records/index.html" data-tool="team-records"><img src="../../tools/team-records/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Team Records</strong><span>Who’s who, who’s away, and what new people need.</span></a></li>
+        <li><a href="../../tools/compliance-checklists/index.html" data-tool="compliance-checklists"><img src="../../tools/compliance-checklists/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Compliance Checklists</strong><span>Plain lists for privacy, safety and access.</span></a></li>
+        <li><a href="../../tools/meeting-cost/index.html" data-tool="meeting-cost"><img src="../../tools/meeting-cost/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Meeting Cost</strong><span>See what that meeting costs, and where your week went.</span></a></li>
+        <li><a href="../../tools/mind-map/index.html" data-tool="mind-map"><img src="../../tools/mind-map/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Mind Map</strong><span>Type an indented list and get a mind map, a team chart or a tidy outline.</span></a></li>
+        <li><a href="../../tools/gantt-chart/index.html" data-tool="gantt-chart"><img src="../../tools/gantt-chart/icon.webp" width="320" height="320" alt="" loading="lazy"><strong>Gantt Chart</strong><span>Turn a list of tasks into a plan you can see.</span></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="nothing home-only" aria-labelledby="nothing-title" hidden>
+  <div class="wrap">
+    <div>
+      <h2 id="nothing-title">Here’s your bill</h2>
+      <p class="lede">Every tool works inside this page, using your own computer. We never get your files, so we can’t lose them, sell them or peek.</p>
+      <p>Don’t take our word for it. Open a tool, turn off your Wi-Fi, and use it.</p>
+    </div>
+    <div class="printer">
+      <img id="till" src="../../tools/invoice-maker/icon.webp" width="320" height="320" alt="">
+      <div class="slot"><div class="bill" id="bill"><h3>Otto’s workshop</h3><dl>
+        <div><dt>Subscription</dt><dd>None</dd></div>
+        <div><dt>Files uploaded</dt><dd>0</dd></div>
+        <div><dt>Account</dt><dd>None</dd></div>
+        <div><dt>Watermark</dt><dd>None</dd></div>
+        <div><dt>Daily limit</dt><dd>None</dd></div>
+        <div><dt>Tracking cookies</dt><dd>None</dd></div>
+        <div><dt>Ads</dt><dd>None</dd></div>
+        <div><dt>Total</dt><dd>$0</dd></div>
+      </dl></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="own home-only" aria-labelledby="own-title" hidden>
+  <div class="wrap">
+    <h2 id="own-title">Use it here, or take it home</h2>
+    <div class="ways">
+      <div><img src="../../assets/img/otto-wave.webp" width="774" height="848" alt="Otto waving" loading="lazy"><h3>In your browser</h3><p>Open a tool and use it. There’s nothing to install and nothing to sign up for.</p></div>
+      <div><img src="../../assets/img/otto-builder.webp" width="738" height="913" alt="Otto building something" loading="lazy"><h3>On your computer</h3><p>Every tool has a download button. It becomes an app with its own icon and window, on Windows or Mac. It opens from our site, and works with no internet too.</p></div>
+      <div><img src="../../assets/img/otto-code.webp" width="842" height="716" alt="Otto holding two curly braces" loading="lazy"><h3>Built by your AI agent</h3><p>Give this folder to Claude Code or Codex. It checks your computer, picks the simplest setup and puts the tool on your desktop, in our design or yours.</p></div>
+    </div>
+    <p class="small">Free to use, change and share, at home or at work. Just don’t sell it.</p>
+  </div>
+</section>
+<!-- SITE:END -->
+</main>
+<!-- SITE:START -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <p class="foot-line">Your files stay with you. So does your money.</p>
+        <a class="btn btn-lg btn-hot" href="../../tools/index.html#shelves">Pick a tool</a>
+      </div>
+      <nav aria-label="Tools by room">
+        <ul class="foot-rooms">
+          <li><a href="../../tools/index.html#room-pictures">Pictures</a></li>
+          <li><a href="../../tools/index.html#room-pdfs">PDFs</a></li>
+          <li><a href="../../tools/index.html#room-media">Sound and video</a></li>
+          <li><a href="../../tools/index.html#room-words">Words</a></li>
+          <li><a href="../../tools/index.html#room-code">Code and data</a></li>
+          <li><a href="../../tools/index.html#room-handy">Handy things</a></li>
+          <li><a href="../../tools/index.html#room-money">Money and launch</a></li>
+          <li><a href="../../tools/index.html#room-marketing">Marketing and sales</a></li>
+          <li><a href="../../tools/index.html#room-teams">Teams and planning</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="foot-sign">
+      <a class="mast" href="../../index.html" aria-label="The Open Sourced, home page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 14 831 116" class="wordmark" aria-hidden="true" focusable="false"><path d="M20.69 104V42.56H37.05V104ZM0.92 51.58V35.9H56.97V51.58ZM62.79 104V35.9H78.99V104ZM93.2 104V75.79Q93.2 71.96 91.99 70.78Q90.79 69.59 88.51 69.59Q86.77 69.59 84.88 70.24Q83 70.89 81.12 72.13Q79.25 73.37 77.47 75.08L72.14 64.48Q74.63 61.67 77.97 59.24Q81.31 56.81 85.27 55.27Q89.24 53.74 93.6 53.74Q98.5 53.74 101.61 55.41Q104.72 57.09 106.43 59.92Q108.14 62.76 108.77 66.38Q109.4 70 109.4 73.9V104ZM139.61 104.92Q132.2 104.92 126.65 101.81Q121.1 98.7 118.02 93Q114.95 87.3 114.95 79.55Q114.95 72 118.02 66.19Q121.1 60.37 126.65 57.06Q132.2 53.74 139.61 53.74Q147.27 53.74 152.79 57.21Q158.3 60.68 161.3 66.45Q164.3 72.23 164.3 79.32Q164.3 80.86 164.21 82.18Q164.12 83.51 163.95 84.26H126.97V73.29H151.39L150.04 76.94Q150.04 72.18 147.52 69.19Q145 66.2 139.76 66.2Q135.02 66.2 132.2 69.01Q129.38 71.81 129.38 76.52V82.03Q129.38 87.12 132.4 89.89Q135.43 92.65 140.76 92.65Q145.05 92.65 147.6 90.95Q150.15 89.26 151.94 86.7L162.65 92.48Q159.56 98.24 153.6 101.58Q147.63 104.92 139.61 104.92ZM303.75 105.31Q297.38 105.31 292.68 102.42Q287.97 99.54 285.37 93.8Q282.77 88.07 282.77 79.55Q282.77 71.46 285.45 65.73Q288.12 59.99 292.87 56.86Q297.61 53.74 303.91 53.74Q310.55 53.74 315.6 57.06Q320.65 60.37 323.53 66.19Q326.41 72 326.41 79.55Q326.41 86.99 323.49 92.85Q320.58 98.7 315.45 102Q310.32 105.31 303.75 105.31ZM275.99 123V55.05H288.03L292.19 68.44H291.27V89.59H292.19V123ZM300.72 89.74Q304.63 89.74 307.28 86.86Q309.93 83.99 309.93 79.55Q309.93 75.09 307.28 72.16Q304.63 69.23 300.72 69.23Q296.84 69.23 294.11 72.15Q291.39 75.06 291.39 79.52Q291.39 83.99 294.11 86.86Q296.84 89.74 300.72 89.74ZM354.51 104.92Q347.1 104.92 341.55 101.81Q336 98.7 332.92 93Q329.85 87.3 329.85 79.55Q329.85 72 332.92 66.19Q336 60.37 341.55 57.06Q347.1 53.74 354.51 53.74Q362.17 53.74 367.69 57.21Q373.2 60.68 376.2 66.45Q379.2 72.23 379.2 79.32Q379.2 80.86 379.11 82.18Q379.02 83.51 378.85 84.26H341.87V73.29H366.29L364.94 76.94Q364.94 72.18 362.42 69.19Q359.9 66.2 354.66 66.2Q349.92 66.2 347.1 69.01Q344.28 71.81 344.28 76.52V82.03Q344.28 87.12 347.3 89.89Q350.33 92.65 355.66 92.65Q359.95 92.65 362.5 90.95Q365.05 89.26 366.84 86.7L377.55 92.48Q374.46 98.24 368.5 101.58Q362.53 104.92 354.51 104.92ZM416.7 53.74Q421.6 53.74 424.71 55.41Q427.82 57.09 429.53 59.92Q431.24 62.76 431.87 66.38Q432.5 70 432.5 73.9V104H416.3V75.79Q416.3 71.96 415.09 70.78Q413.89 69.59 411.61 69.59Q409.87 69.59 407.98 70.24Q406.1 70.89 404.22 72.13Q402.35 73.37 400.57 75.08L397.12 67.03H402.09V104H385.89V55.05H397.86L401.1 65.1L395.24 64.48Q397.73 61.67 401.07 59.24Q404.41 56.81 408.37 55.27Q412.34 53.74 416.7 53.74ZM492 105.73Q485.86 105.73 480.68 103.94Q475.5 102.15 471.44 98.61Q467.38 95.08 464.65 89.77L477.01 81.86Q479.82 86.17 483.98 88.55Q488.14 90.92 492.91 90.92Q496.87 90.92 498.87 89.3Q500.87 87.67 500.87 85.11Q500.87 83.46 499.98 82.2Q499.09 80.94 496.61 79.79Q494.13 78.64 489.46 77.6Q480.89 75.6 475.89 72.58Q470.89 69.55 468.81 65.32Q466.73 61.09 466.73 55.74Q466.73 49.68 469.79 44.85Q472.85 40.01 478.55 37.16Q484.25 34.31 492.1 34.31Q501.02 34.31 507.21 37.82Q513.41 41.33 516.93 46.94L504.55 55.7Q502.07 52.44 498.33 51.02Q494.6 49.6 491.03 49.6Q487.3 49.6 485.16 51.02Q483.03 52.44 483.03 54.98Q483.03 57.38 485.27 58.93Q487.51 60.48 494.12 62.02Q502.52 63.97 507.73 66.89Q512.94 69.82 515.35 74.08Q517.76 78.33 517.76 84.45Q517.76 90.56 514.66 95.38Q511.55 100.2 505.76 102.96Q499.97 105.73 492 105.73ZM547.31 105.31Q539.65 105.31 533.8 102Q527.95 98.7 524.66 92.89Q521.37 87.07 521.37 79.58Q521.37 72 524.66 66.19Q527.95 60.37 533.8 57.06Q539.65 53.74 547.31 53.74Q555.07 53.74 560.94 57.06Q566.81 60.37 570.07 66.19Q573.34 72 573.34 79.58Q573.34 87.07 570.07 92.89Q566.81 98.7 560.94 102Q555.07 105.31 547.31 105.31ZM547.32 89.51Q551.51 89.51 554.23 86.73Q556.94 83.96 556.94 79.5Q556.94 74.97 554.23 72.22Q551.51 69.46 547.32 69.46Q543.19 69.46 540.52 72.21Q537.85 74.97 537.85 79.45Q537.85 83.94 540.52 86.73Q543.19 89.51 547.32 89.51ZM596.52 105.31Q591.1 105.31 587.67 103.71Q584.24 102.11 582.32 99.35Q580.4 96.6 579.64 92.93Q578.89 89.27 578.89 85.14V55.05H595.09V83.26Q595.09 87.01 596.56 88.23Q598.03 89.46 600.31 89.46Q602.08 89.46 603.83 88.89Q605.59 88.31 607.36 87.1Q609.13 85.88 610.81 83.97L614.18 92.02H609.21V55.05H625.49V104H613.53L610.2 93.95L616.07 94.56Q613.7 97.28 610.58 99.76Q607.45 102.24 603.91 103.77Q600.38 105.31 596.52 105.31ZM647.06 55.05 651.29 68.71V104H635.09V55.05ZM647.5 78.16 644.94 77.06V64.33L645.92 63.15Q647.15 61.43 649.45 59.23Q651.76 57.02 654.81 55.38Q657.86 53.74 661.17 53.74Q662.82 53.74 664.09 53.98Q665.37 54.22 666.14 54.72V69.46H662.81Q656.55 69.46 652.72 71.55Q648.9 73.63 647.5 78.16ZM693.33 105.31Q685.83 105.31 680.14 101.98Q674.45 98.65 671.3 92.8Q668.15 86.95 668.15 79.45Q668.15 72.02 671.3 66.21Q674.45 60.39 680.14 57.07Q685.83 53.74 693.33 53.74Q701.81 53.74 707.92 57.82Q714.02 61.9 716.62 68.84L702.07 75.36Q700.78 72.62 698.8 71.04Q696.83 69.46 693.49 69.46Q689.64 69.46 686.98 72.16Q684.32 74.86 684.32 79.45Q684.32 84.11 686.98 86.77Q689.64 89.43 693.49 89.43Q696.83 89.43 698.8 87.89Q700.78 86.35 702.07 83.69L716.62 90.13Q714 96.99 707.83 101.15Q701.66 105.31 693.33 105.31ZM743.01 104.92Q735.6 104.92 730.05 101.81Q724.5 98.7 721.42 93Q718.35 87.3 718.35 79.55Q718.35 72 721.42 66.19Q724.5 60.37 730.05 57.06Q735.6 53.74 743.01 53.74Q750.67 53.74 756.19 57.21Q761.7 60.68 764.7 66.45Q767.7 72.23 767.7 79.32Q767.7 80.86 767.61 82.18Q767.52 83.51 767.35 84.26H730.37V73.29H754.79L753.44 76.94Q753.44 72.18 750.92 69.19Q748.4 66.2 743.16 66.2Q738.42 66.2 735.6 69.01Q732.78 71.81 732.78 76.52V82.03Q732.78 87.12 735.8 89.89Q738.83 92.65 744.16 92.65Q748.45 92.65 751 90.95Q753.55 89.26 755.34 86.7L766.05 92.48Q762.96 98.24 757 101.58Q751.03 104.92 743.01 104.92ZM794.05 105.31Q787.5 105.31 782.4 101.99Q777.3 98.68 774.42 92.81Q771.55 86.95 771.55 79.5Q771.55 71.98 774.46 66.16Q777.38 60.35 782.51 57.04Q787.65 53.74 794.2 53.74Q800.57 53.74 805.28 56.62Q809.99 59.5 812.58 65.24Q815.18 70.98 815.18 79.5Q815.18 87.48 812.51 93.27Q809.83 99.06 805.09 102.18Q800.34 105.31 794.05 105.31ZM797.23 89.74Q801.21 89.74 803.89 86.86Q806.57 83.99 806.57 79.52Q806.57 75.06 803.89 72.15Q801.21 69.23 797.23 69.23Q793.33 69.23 790.67 72.15Q788.02 75.06 788.02 79.5Q788.02 83.96 790.67 86.85Q793.33 89.74 797.23 89.74ZM809.92 104 805.76 90.6H806.68V69.46H805.76V35.9H821.96V104Z" fill="#FFFFFF"/><path d="M197.33 57.1A35 35 0 1 0 262.07 57.1Z" fill="#FF6B1A" stroke="#FF6B1A" stroke-width="3.5" stroke-linejoin="round"/><path class="lid" d="M197.33 57.1A35 35 0 0 1 262.07 57.1Z" fill="#FF6B1A" stroke="#FF6B1A" stroke-width="3.5" stroke-linejoin="round" transform="rotate(27 262.07 57.1)"/><ellipse cx="217.1" cy="75.3" rx="4.38" ry="6.47" fill="#0E1626"/><ellipse cx="242.3" cy="75.3" rx="4.38" ry="6.47" fill="#0E1626"/></svg></a>
+      <ul class="foot-stand" aria-label="A few of the tools">
+        <li style="--x:29;--y:35.9"><a href="../../tools/invoice-maker/index.html" data-tool="invoice-maker"><img src="../../tools/invoice-maker/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Invoice Maker</span></a></li>
+        <li class="roomy" style="--x:140;--y:53.7"><a href="../../tools/timer/index.html" data-tool="timer"><img src="../../tools/timer/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Tomato Timer</span></a></li>
+        <li style="--x:314;--y:53.7"><a href="../../tools/fake-data/index.html" data-tool="fake-data"><img src="../../tools/fake-data/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Fake Data</span></a></li>
+        <li class="roomy" style="--x:409;--y:53.7"><a href="../../tools/recorder/index.html" data-tool="recorder"><img src="../../tools/recorder/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Recorder</span></a></li>
+        <li style="--x:492;--y:35"><a href="../../tools/video-shrinker/index.html" data-tool="video-shrinker"><img src="../../tools/video-shrinker/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Video Shrinker</span></a></li>
+        <li class="roomy" style="--x:602;--y:55"><a href="../../tools/pdf-locker/index.html" data-tool="pdf-locker"><img src="../../tools/pdf-locker/icon.webp" width="320" height="320" alt="" loading="lazy"><span>PDF Locker</span></a></li>
+        <li style="--x:743;--y:53.7"><a href="../../tools/whiteboard/index.html" data-tool="whiteboard"><img src="../../tools/whiteboard/icon.webp" width="320" height="320" alt="" loading="lazy"><span>Whiteboard</span></a></li>
+      </ul>
+    </div>
+    <div class="foot-end">
+      <p>Free to use, change and share, at home or at work. Just don’t sell it.</p>
+      <nav aria-label="Footer">
+        <ul>
+          <li><a href="../../LICENSE.txt">Licence</a></li>
+          <li><a href="../../CREDITS.txt">Credits</a></li>
+          <li><button type="button" data-do="forget">Forget my settings</button></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</footer>
+<dialog class="finder" id="finder" aria-label="Find a tool">
+  <div class="finder-top"><input id="q" type="search" placeholder="What do you need done?" aria-label="What do you need done?" autocomplete="off" spellcheck="false"><form method="dialog"><button class="btn btn-quiet">Close</button></form></div>
+  <p id="found-count" role="status"></p>
+  <ul id="found"></ul>
+</dialog>
+<script src="../../workshop/foot.js" defer></script>
+<!-- SITE:END -->
+<input type="file" id="file" hidden>
+<div class="toast" id="toast" role="status"></div>
+<div class="sr" id="say" role="status" aria-live="polite"></div>
+<script src="../../workshop/list.js"></script>
+<script src="../../workshop/kit.js"></script>
+<script src="../../workshop/shop.js"></script>
+</body>
+</html>

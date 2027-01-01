@@ -1,0 +1,17 @@
+{
+  "name": "Seating Chart",
+  "short_name": "Seating Chart",
+  "description": "Puts everyone at a table, with friends together and rivals apart.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

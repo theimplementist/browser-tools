@@ -1,0 +1,17 @@
+{
+  "name": "Design Tokens",
+  "short_name": "Design Tokens",
+  "description": "Turns one colour and two sizes into a full set for your code.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

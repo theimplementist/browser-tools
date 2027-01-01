@@ -1,0 +1,17 @@
+{
+  "name": "PDF Recolour",
+  "short_name": "PDF Recolour",
+  "description": "Dark pages, warm pages, greys, or white on black.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

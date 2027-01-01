@@ -1,7 +1,7 @@
 {
   "name": "Whiteboard",
   "short_name": "Whiteboard",
-  "description": "Draw, stick notes and join things up on an endless board.",
+  "description": "Draw, stick notes and join things up, alone or with someone else.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",

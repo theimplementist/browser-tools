@@ -1,0 +1,17 @@
+{
+  "name": "Handwriter",
+  "short_name": "Handwriter",
+  "description": "Writes your words out by hand. Even your own hand.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#bfe0ff",
+  "theme_color": "#bfe0ff",
+  "icons": [
+    {
+      "src": "icon.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}

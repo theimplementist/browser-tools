@@ -1,0 +1,14 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+(() => {
+  const { multi, out, lines, cash, tidy, words, file, need } = Kit;
+  const ICS = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:Team chat\nDTSTART:20270104T090000Z\nDTEND:20270104T100000Z\nEND:VEVENT\nBEGIN:VEVENT\nSUMMARY:Team chat\nDTSTART:20270111T090000Z\nDTEND:20270111T100000Z\nEND:VEVENT\nBEGIN:VEVENT\nSUMMARY:Mug review\nDTSTART:20270105T130000Z\nDTEND:20270105T143000Z\nEND:VEVENT\nEND:VCALENDAR\n";
+  multi("meeting-cost", {
+    "meeting-cost-calculator": ["What a meeting costs", { n: ["People", 6, { min: 1 }], pay: ["Average yearly pay", 60000], mins: ["Minutes", 45, { min: 1 }], each: ["Times a year", 50] }, (o) => { const c = o.n * o.pay / 2080 * o.mins / 60; return { ...out.rows([["This meeting", cash(c, 2)], ["In a year", cash(c * o.each)], ["Working days a year", tidy(o.n * o.mins / 60 * o.each / 8, 1)]], "Based on 2,080 working hours a year.") }; }],
+    "calendar-time-review": ["Where your calendar time went", {}, async (o, f) => { const t = (await words(f, ICS)).replace(/\r?\n[ \t]/g, ""); const g = (b, k) => (b.match(new RegExp(`^${k}[^:\\n]*:(.*)$`, "m")) || [])[1]?.trim(); const at = (s) => { const m = s?.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/); return m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]) : NaN; }; const n = {}; let all = 0; let skip = 0; for (const b of t.split("BEGIN:VEVENT").slice(1)) { const h = (at(g(b, "DTEND")) - at(g(b, "DTSTART"))) / 36e5; if (!(h > 0)) { skip++; continue; } if (/^RRULE/m.test(b)) skip++; const k = g(b, "SUMMARY") || "No name"; n[k] = [(n[k]?.[0] || 0) + h, (n[k]?.[1] || 0) + 1]; all += h; } if (!all) throw new Error("There are no timed events in that calendar file."); return out.table(["Event", "Hours", "Times"], Object.entries(n).sort((a, b) => b[1][0] - a[1][0]).map(([k, [h, c]]) => [k, tidy(h), c]), { stats: [["Hours", tidy(all)]], name: "calendar", note: skip ? `${skip} all-day or repeating events are left out or counted once.` : "Export an .ics file from your calendar and choose it here." }); }],
+    "meeting-agenda": ["Agenda that fits the time", { title: ["Meeting", "Mug review"], start: ["Starts", "10:00"], rows: ["Topic, minutes, who", "Say hello, 5, Ann\nNew lids, 20, Bob\nWhat next, 10, Ann\n"] }, (o) => { const m = o.start.match(/^(\d{1,2}):(\d\d)$/); if (!m) throw new Error("Write the start time like 10:00."); let t = m[1] * 60 + +m[2]; const c = () => `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; const r = lines(o.rows, 2).map(([n, d, w = ""]) => { const l = `${c()}  ${n}${w ? ` (${w})` : ""}`; t += +d || 0; return l; }); return out.text(`${o.title}\n\n${r.join("\n")}\n${c()}  Finish\n\nWe’re done when: `, "agenda.txt"); }],
+  }, { ask: "What do you need?", noFile: "Bring an .ics calendar file" });
+})();

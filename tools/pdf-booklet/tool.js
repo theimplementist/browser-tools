@@ -8,8 +8,10 @@
   const PAPER = { a4: [595.28, 841.89], letter: [612, 792], a5: [419.53, 595.28], a3: [841.89, 1190.55], legal: [612, 1008] };
   Workshop.tool("pdf-booklet", {
     sample: "pdf",
+    jobs: { "pdf-booklet": { how: "book" }, "pdf-n-up": { how: "many" }, "pdf-resize": { how: "resize" }, "pdf-margins": { how: "margin" }, "pdf-crop": { how: "crop" }, "pdf-flip": { how: "flip" } },
     options: [
-      { id: "how", type: "pick", label: "What to make", value: "book", of: [["book", "A foldable booklet"], ["many", "Several on a sheet"], ["resize", "A new page size"], ["margin", "Wider margins"], ["crop", "Trimmed edges"]] },
+      { id: "how", type: "pick", label: "What to make", value: "book", of: [["book", "A foldable booklet"], ["many", "Several on a sheet"], ["resize", "A new page size"], ["margin", "Wider margins"], ["crop", "Trimmed edges"], ["flip", "Mirrored pages"]] },
+      { id: "way", type: "pick", label: "Mirror", value: "side", of: [["side", "Left to right"], ["up", "Top to bottom"], ["both", "Both"]], show: (o) => o.how === "flip" },
       { id: "n", type: "pick", label: "Pages on a sheet", value: 4, of: [[2, "2"], [4, "4"], [6, "6"], [9, "9"], [16, "16"]], show: (o) => o.how === "many" },
       { id: "paper", type: "pick", label: "Paper", value: "a4", of: [["a4", "A4"], ["letter", "Letter"], ["a5", "A5"], ["a3", "A3"], ["legal", "Legal"]], show: (o) => ["book", "many", "resize"].includes(o.how) },
       { id: "gap", type: "range", label: "Gap", min: 0, max: 20, value: 5, unit: " mm", show: (o) => o.how === "many" || o.how === "book" },
@@ -36,7 +38,8 @@
       // Put one old page inside a rectangle on a new one, the right way up.
       const place = (page, q, x, y, w, h, line) => { if (!q) return; const k = Math.min(w / q.u.w, h / q.u.h); const vw = q.u.w * k; const vh = q.u.h * k; const l = x + (w - vw) / 2; const b = y + (h - vh) / 2; const a = q.u.turn; const at = a === 90 ? [l, b + vh] : a === 180 ? [l + vw, b + vh] : a === 270 ? [l + vw, b] : [l, b]; if (q.e) page.drawPage(q.e, { x: at[0], y: at[1], width: q.w * k, height: q.h * k, rotate: PDFLib.degrees(-a) }); if (line) page.drawRectangle({ x: l, y: b, width: vw, height: vh, borderWidth: 0.6, borderColor: PDFLib.rgb(0.6, 0.65, 0.72) }); };
       const g = o.gap * MM; let note = "";
-      if (o.how === "margin") for (const q of pg) { const a = o.add * MM; place(out.addPage([q.u.w + a * 2, q.u.h + a * 2]), q, a, a, q.u.w, q.u.h); }
+      if (o.how === "flip") { const { pushGraphicsState: push, popGraphicsState: pop, concatTransformationMatrix: turn } = PDFLib; const [x, y] = [o.way !== "up", o.way !== "side"]; for (const q of pg) { const p = out.addPage([q.u.w, q.u.h]); p.pushOperators(push(), turn(x ? -1 : 1, 0, 0, y ? -1 : 1, x ? q.u.w : 0, y ? q.u.h : 0)); place(p, q, 0, 0, q.u.w, q.u.h); p.pushOperators(pop()); } note = "Mirrored words read backwards, which is what you want for iron-on prints and stencils."; }
+      else if (o.how === "margin") for (const q of pg) { const a = o.add * MM; place(out.addPage([q.u.w + a * 2, q.u.h + a * 2]), q, a, a, q.u.w, q.u.h); }
       else if (o.how === "resize") for (const q of pg) { const s = [...PAPER[o.paper]]; if (q.u.w > q.u.h) s.reverse(); place(out.addPage(s), q, 0, 0, s[0], s[1]); }
       else if (o.how === "many") {
         const wide = pg[0].u.w > pg[0].u.h; let [c, r] = { 2: [1, 2], 4: [2, 2], 6: [2, 3], 9: [3, 3], 16: [4, 4] }[o.n]; const s = [...PAPER[o.paper]]; if (o.n === 2 || o.n === 6 ? !wide === (o.n === 2) : wide) s.reverse(); if (s[0] > s[1] && c < r) [c, r] = [r, c]; const cw = (s[0] - g * (c + 1)) / c; const ch = (s[1] - g * (r + 1)) / r;
@@ -46,7 +49,7 @@
         for (let i = 0; i < total / 2; i++) { const p = out.addPage(s); const pair = i % 2 ? [i, total - 1 - i] : [total - 1 - i, i]; pair.forEach((k, side) => place(p, pg[k], side * half + g / 2, g / 2, half - g, s[1] - g)); }
         note = `Print it double-sided and choose “flip on the short edge”. Then fold the pile in half.${total > n ? ` ${many(total - n, "blank page")} ${total - n === 1 ? "was" : "were"} added at the end so it folds evenly.` : ""}`;
       }
-      return { files: [await savePdf(out, name({ book: "booklet", many: `${o.n}-up`, resize: o.paper, margin: "margins" }[o.how]))], stats: [["Pages in", String(n)], ["Sheets of paper", String(o.how === "book" ? out.getPageCount() / 2 : out.getPageCount())]], note };
+      return { files: [await savePdf(out, name({ book: "booklet", many: `${o.n}-up`, resize: o.paper, margin: "margins", flip: "mirrored" }[o.how]))], stats: [["Pages in", String(n)], ["Sheets of paper", String(o.how === "book" ? out.getPageCount() / 2 : out.getPageCount())]], note };
     },
   });
 })();
