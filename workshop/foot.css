@@ -17,7 +17,7 @@
 .foot-sign { position: relative; container-type: inline-size; --size: clamp(3rem, 8.4cqw, 7.25rem); }
 .mast { display: block; padding-top: clamp(7rem, 15cqw, 13rem); }
 .mast .wordmark { display: block; width: 100%; height: auto; overflow: visible; }
-.mast .lid { transform-origin: 262.07px 57.1px; transform: rotate(27deg); }
+.mast .lid { transform-box: fill-box; transform-origin: 50% 42%; }
 .foot-stand li { position: absolute; left: calc((var(--x) + 2) / 831 * 100%); bottom: calc((130 - var(--y)) / 831 * 100cqw); width: var(--size); margin-left: calc(var(--size) / -2); margin-bottom: calc(var(--size) * -.045); }
 .foot-stand a { position: relative; display: block; border-radius: 1rem; }
 .foot-stand img { display: block; width: 100%; height: auto; transform-origin: 50% 96%; }

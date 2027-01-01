@@ -57,7 +57,8 @@ const story = (t, root, j) => {
   <div class="wrap">
     <h2 id="about-title">${esc(j ? j[4] : heading(t))}</h2>
     <p class="lede">${esc(j ? `${j[5]} It’s free and runs in your browser.` : intro(t))}</p>
-    <p>${esc(privacy(t))} There is no account, no watermark and no monthly plan.</p>
+    <p>${esc(privacy(t))} There is no account, no watermark and no monthly plan.</p>${web && ["subtitle-burner", "subtitle-editor", "transcriber"].includes(t.id) ? `
+    <p>Caption videos often? <a href="https://owncaptions.com/" target="_blank" rel="noopener">OwnCaptions</a> is our pay-once app. It listens, writes the words and styles them for you, on your own computer.</p>` : ""}
     <h3>How to do it</h3>
     <ol class="steps-list">${w.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${w.limit ? `
     <h3>Good to know</h3>
@@ -93,12 +94,14 @@ const page = (t, root, j) => {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}">
 <meta name="theme-color" content="#bfe0ff">${head(j ? { ...t, id: j[0], find: j[4] } : t, title, about, t)}
-<link rel="icon" href="${t ? (j ? `${root}tools/${t.id}/icon.webp` : "icon.webp") : `${root}assets/logo/mark.svg`}" type="image/${t ? "webp" : "svg+xml"}">
+<link rel="icon" href="${t ? (j ? `${root}tools/${t.id}/icon.webp` : "icon.webp") : `${root}assets/logo/icon-48.png`}" type="image/${t ? "webp" : "png"}">
 <!-- SITE:START --><link rel="stylesheet" href="${root}workshop/foot.css"><link rel="manifest" href="${t ? (j ? `${root}tools/${t.id}/app` : "app") : "workshop"}.webmanifest"><script src="${root}workshop/app.js"></script><!-- SITE:END -->
 <link rel="stylesheet" href="${root}workshop/shop.css">
+<!-- SITE:START --><link rel="stylesheet" href="${root}workshop/flow.css"><!-- SITE:END -->
 </head>
 <body data-root="${root}"${t ? ` data-tool="${t.id}"${j ? ` data-set="${esc(JSON.stringify(j[2]))}" data-job="${esc(j[4])}" data-page="${esc(title)}"` : ""}` : ""} data-title="The workshop: free tools that run on your computer">
 <a class="skip" href="#main">Skip to content</a>
+${web ? `<!-- SITE:START -->${foot.bar()}<!-- SITE:END -->` : ""}
 <!-- SITE:START -->
 <header class="nav">
   <div class="wrap nav-row">
@@ -117,9 +120,9 @@ const page = (t, root, j) => {
     <div class="when-idle">
       <div class="actions">
         <button class="btn btn-lg" type="button" data-do="choose">Choose a file</button>
-        <button class="btn btn-lg btn-quiet" type="button" data-do="paste">Paste some text</button>
+        <a class="btn btn-lg btn-quiet" href="#shelves" data-do="browse">Pick a tool</a>
       </div>
-      <p class="tries">No file handy? Try <button class="link" type="button" data-sample="photo">a photo</button> <button class="link" type="button" data-sample="pdf">a PDF</button> <button class="link" type="button" data-sample="sound">a tune</button> <button class="link" type="button" data-sample="video">a video</button></p>
+      <p class="tries">No file handy? Try <button class="link" type="button" data-sample="photo">a photo</button> <button class="link" type="button" data-sample="pdf">a PDF</button> <button class="link" type="button" data-sample="sound">a tune</button> <button class="link" type="button" data-sample="video">a video</button> or <button class="link" type="button" data-do="paste">paste some text</button></p>
     </div>
     <div class="when-full">
       <div class="holding" id="holding"></div>
@@ -139,22 +142,29 @@ const page = (t, root, j) => {
 <!-- SITE:START -->
 <section class="recent home-only" id="recent" aria-labelledby="recent-title" hidden><div class="wrap"><h2 id="recent-title">Used lately</h2><ul></ul></div></section>
 
-<section class="shelves home-only" id="shelves" aria-labelledby="shelves-title"${off}>
+<section class="shelves home-only lip" id="shelves" aria-labelledby="shelves-title"${off}>
   <div class="wrap">
-    <h2 id="shelves-title">Everything on the shelf</h2>
-    <p class="lede">${tools.length} tools that do ${jobs} jobs between them.</p>
-    <button class="btn btn-lg" type="button" data-do="find">Find a tool</button>
-    <ul class="near rooms-list">${rooms.map((r) => `<li><a href="${root}tools/${R[r.id][0]}/index.html">${esc(R[r.id][1])}</a></li>`).join("")}</ul>
+    <h2 id="shelves-title">Pick a tool</h2>
+    <p class="lede">${tools.length} tools that do ${jobs.toLocaleString("en-US")} jobs between them.</p>
+    <div class="pick-bar" id="pick-bar">
+      <input id="pick-q" type="search" placeholder="What do you need to do?" aria-label="What do you need to do?" autocomplete="off" spellcheck="false">
+      <ul class="pick-rooms" aria-label="Rooms"><li><button type="button" data-room="" aria-pressed="true">All</button></li>${rooms.map((r) => `<li><button type="button" data-room="${r.id}" aria-pressed="false"><img src="${root}tools/${tools.find((x) => x.room === r.id).id}/icon.webp" width="320" height="320" alt="">${esc(r.name)}</button></li>`).join("")}</ul>
+    </div>
+    <p class="pick-say" id="pick-say" role="status"></p>
+    <ul class="shelf" id="pick-found" hidden></ul>
 ${rooms.map((r) => `    <div class="room" id="room-${r.id}">
       <div class="room-head"><h3>${esc(r.name)}</h3><p class="lede">${esc(r.line)}</p></div>
       <ul class="shelf">
 ${tools.filter((x) => x.room === r.id).map((x) => `        ${item(x, root)}`).join("\n")}
       </ul>
+      <button class="btn btn-quiet more" type="button" data-more="${r.id}" hidden>See all ${tools.filter((x) => x.room === r.id).length}</button>
     </div>`).join("\n")}
+    <h3 class="rooms-title">One page for each room</h3>
+    <ul class="near rooms-list">${rooms.map((r) => `<li><a href="${root}tools/${R[r.id][0]}/index.html">${esc(R[r.id][1])}</a></li>`).join("")}</ul>
   </div>
 </section>
 
-<section class="nothing home-only" aria-labelledby="nothing-title"${off}>
+<section class="nothing home-only lip" aria-labelledby="nothing-title"${off}>
   <div class="wrap">
     <div>
       <h2 id="nothing-title">Here’s your bill</h2>
@@ -170,14 +180,14 @@ ${tools.filter((x) => x.room === r.id).map((x) => `        ${item(x, root)}`).jo
         <div><dt>Watermark</dt><dd>None</dd></div>
         <div><dt>Daily limit</dt><dd>None</dd></div>
         <div><dt>Tracking cookies</dt><dd>None</dd></div>
-        <div><dt>Ads</dt><dd>None</dd></div>
+        <div><dt>Other companies’ ads</dt><dd>None</dd></div>
         <div><dt>Total</dt><dd>$0</dd></div>
       </dl></div></div>
     </div>
   </div>
 </section>
 
-<section class="own home-only" aria-labelledby="own-title"${off}>
+<section class="own home-only lip" aria-labelledby="own-title"${off}>
   <div class="wrap">
     <h2 id="own-title">Use it here, or take it home</h2>
     <div class="ways">
@@ -198,6 +208,7 @@ ${foot({ root, line: "Your files stay with you. So does your money.", shop: true
   <ul id="found"></ul>
 </dialog>
 <script src="${root}workshop/foot.js" defer></script>
+<script src="${root}workshop/flow.js" defer></script>
 <!-- SITE:END -->
 <input type="file" id="file" hidden>
 <div class="toast" id="toast" role="status"></div>
@@ -223,11 +234,12 @@ const roomPage = (r) => { const root = "../../"; const [slug, h, line] = R[r.id]
 <meta name="theme-color" content="#bfe0ff">
 <link rel="canonical" href="${url}"><meta property="og:type" content="website"><meta property="og:site_name" content="The Open Sourced"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: h, url, description: about, mainEntity: { "@type": "ItemList", itemListElement: mine.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, url: where(t) })) } }).replace(/</g, "\\u003c")}</script>
-<link rel="icon" href="${root}assets/logo/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${root}workshop/foot.css"><link rel="stylesheet" href="${root}workshop/shop.css">
+<link rel="icon" href="${root}assets/logo/icon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="${root}workshop/foot.css"><link rel="stylesheet" href="${root}workshop/shop.css"><link rel="stylesheet" href="${root}workshop/flow.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+${web ? `<!-- SITE:START -->${foot.bar()}<!-- SITE:END -->` : ""}
 <header class="nav"><div class="wrap nav-row"><a class="home-link" href="${root}index.html" aria-label="The Open Sourced, home page"><img class="wordmark" src="${root}assets/logo/wordmark.svg" width="831" height="116" alt=""></a><a class="btn" href="${root}tools/index.html">All tools</a></div></header>
 <main id="main">
 <section class="room-page"><div class="wrap">
@@ -246,6 +258,7 @@ ${mine.map((t) => `    <li><a href="${root}tools/${t.id}/index.html"><img src="$
 </main>
 ${foot({ root, line: "Your files stay with you. So does your money.", shop: true })}
 <script src="${root}workshop/foot.js" defer></script>
+<script src="${root}workshop/flow.js" defer></script>
 </body>
 </html>
 `); };
@@ -307,11 +320,17 @@ if (web) {
   for (const j of J) { const t = tools.find((x) => x.id === j[1]); need(t && !tools.some((x) => x.id === j[0]), `${j[0]}: no such tool, or the address is taken`); fs.mkdirSync(at("tools", j[0]), { recursive: true }); write(at("tools", j[0], "index.html"), page(t, "../../", j)); extra.push(`${SITE}/tools/${j[0]}/`); }
   for (const r of rooms) { need(R[r.id] && !tools.some((x) => x.id === R[r.id][0]), `${r.id} has no page words`); fs.mkdirSync(at("tools", R[r.id][0]), { recursive: true }); write(at("tools", R[r.id][0], "index.html"), roomPage(r)); extra.push(`${SITE}/tools/${R[r.id][0]}/`); }
 }
+// The OwnCaptions bar on the pages that are written by hand.
+for (const f of ["index.html", "404.html", "tools/task-board/index.html"]) {
+  const file = path.join(__dirname, f); if (!fs.existsSync(file)) continue;
+  const html = fs.readFileSync(file, "utf8"); if (!fs.existsSync(path.join(__dirname, "404.html"))) continue; /* the tools-only copy has no bar */ if (!html.includes("<!-- BAR:START -->")) throw new Error(`make-tools.js: ${f} has no place for the bar`);
+  const next = html.replace(/<!-- BAR:START -->[\s\S]*?<!-- BAR:END -->/, () => `<!-- BAR:START -->${foot.bar()}<!-- BAR:END -->`); if (next !== html) fs.writeFileSync(file, next);
+}
 // The two belts of icons on the homepage.
 const home = at("index.html"); const front = fs.readFileSync(home, "utf8"); const every = tools; const half = Math.ceil(every.length / 2);
 const ride = (list, copy) => `<ul${copy ? ' aria-hidden="true"' : ""}>${list.map((t) => `<li><a href="${t.own ? `tools/${t.id}/index.html` : `tools/index.html#${t.id}`}"${copy ? ' tabindex="-1"' : ""}><img src="tools/${t.id}/icon.webp" width="320" height="320" alt="" loading="lazy"><span>${t.name}</span></a></li>`).join("")}</ul>`;
 const mixed = every.map((t, i) => [(i * 37) % every.length, t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
-write(home, clean(front.replace(/(<!-- BELTS:START[^>]*-->)[\s\S]*?(<!-- BELTS:END -->)/, (_, a, b) => `${a}\n${[mixed.slice(0, half), mixed.slice(half)].map((l) => `  <div class="belt"><div class="belt-run">${ride(l)}${ride(l, true)}</div></div>`).join("\n")}\n  ${b}`).replace(/(<!-- FOOT:START[^>]*-->)[\s\S]*?(<!-- FOOT:END -->)/, (_, a, b) => `${a}\n${foot({ top: "#top", line: "Stop paying for a pile of tools, and start shipping with tools you own." })}\n${b}`).replace(/<h2 id="shop-title">[^<]*</, `<h2 id="shop-title">${every.length} real tools. ${jobs} jobs. Nothing to pay.<`)));
+write(home, clean(front.replace(/(<!-- BELTS:START[^>]*-->)[\s\S]*?(<!-- BELTS:END -->)/, (_, a, b) => `${a}\n${[mixed.slice(0, half), mixed.slice(half)].map((l) => `  <div class="belt"><div class="belt-run">${ride(l)}${ride(l, true)}</div></div>`).join("\n")}\n  ${b}`).replace(/(<!-- FOOT:START[^>]*-->)[\s\S]*?(<!-- FOOT:END -->)/, (_, a, b) => `${a}\n${foot({ top: "#top", line: "Stop paying for a pile of tools, and start shipping with tools you own." })}\n${b}`).replace(/<h2 id="shop-title">[^<]*</, `<h2 id="shop-title">${every.length} real tools. ${jobs.toLocaleString("en-US")} jobs. Nothing to pay.<`)));
 write(at("tools", "workshop.webmanifest"), JSON.stringify({ name: "Otto’s workshop", short_name: "Workshop", description: "Free tools that run on your computer.", start_url: "index.html", scope: "./", display: "standalone", background_color: "#bfe0ff", theme_color: "#bfe0ff", icons: [{ src: "../assets/logo/icon-180.png", sizes: "180x180", type: "image/png" }, { src: "../assets/logo/icon-512.png", sizes: "512x512", type: "image/png" }] }, null, 2) + "\n");
 
 /* ---- For search engines and AI tools ---- */
@@ -327,10 +346,10 @@ for (const f of fs.readdirSync(at("workshop", "vendor"))) if (f.endsWith(".js"))
 for (const f of fs.readdirSync(at("workshop", "vendor", "hand"))) list.push(`../workshop/vendor/hand/${f}`);
 for (const f of fs.readdirSync(at("workshop", "shared"))) list.push(`../workshop/shared/${f}`);
 // The scan reader's 8 MB (vendor/ocr) and the transcriber's 9 MB (vendor/asr) are left out. They are kept the first time someone uses them.
-for (const f of ["shop.css", "foot.css", "shop.js", "app.js", "foot.js", "kit.js", "list.js", "samples.js"]) list.push(`../workshop/${f}`);
+for (const f of ["shop.css", "foot.css", "shop.js", "app.js", "foot.js", "flow.js", "flow.css", "kit.js", "list.js", "samples.js"]) list.push(`../workshop/${f}`);
 for (const f of ["Gabarito.woff2", "Onest.woff2"]) list.push(`../assets/fonts/${f}`);
 for (const f of ["otto-lid", "otto-body", "otto-closed", "otto-wave", "otto-builder", "otto-code"]) list.push(`../assets/img/${f}.webp`);
-list.push("../assets/logo/wordmark.svg", "../assets/logo/mark.svg", "index.html", "./", "workshop.webmanifest");
+list.push("../assets/logo/wordmark.svg", "../assets/logo/icon-48.png", "../assets/logo/o-body.webp", "../assets/logo/o-lid.webp", "index.html", "./", "workshop.webmanifest");
 for (const t of tools) list.push(`${t.id}/index.html`, `${t.id}/icon.webp`, `${t.id}/app.webmanifest`, ...(t.own ? [] : [`${t.id}/tool.js`]));
 let sum = 0;
 for (const f of list) if (f !== "./") for (const b of fs.readFileSync(at("tools", f))) sum = (sum * 31 + b) >>> 0;

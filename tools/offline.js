@@ -1,5 +1,5 @@
 // Written by make-tools.js. Keeps a copy of the workshop on your computer, so it opens with no internet.
-const BOX = "workshop-1mq6io5";
+const BOX = "workshop-tpqpmi";
 const FILES = [
  "../workshop/vendor/fflate.js",
  "../workshop/vendor/gifenc.js",
@@ -30,6 +30,8 @@ const FILES = [
  "../workshop/shop.js",
  "../workshop/app.js",
  "../workshop/foot.js",
+ "../workshop/flow.js",
+ "../workshop/flow.css",
  "../workshop/kit.js",
  "../workshop/list.js",
  "../workshop/samples.js",
@@ -42,7 +44,9 @@ const FILES = [
  "../assets/img/otto-builder.webp",
  "../assets/img/otto-code.webp",
  "../assets/logo/wordmark.svg",
- "../assets/logo/mark.svg",
+ "../assets/logo/icon-48.png",
+ "../assets/logo/o-body.webp",
+ "../assets/logo/o-lid.webp",
  "index.html",
  "./",
  "workshop.webmanifest",

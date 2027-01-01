@@ -13,7 +13,7 @@ if (location.protocol === "file:") document.querySelectorAll('a[href$="/"]:not([
   if (!sign || !sign.animate || !("IntersectionObserver" in window)) return;
   const lid = sign.querySelector(".lid");
   const all = [...sign.querySelectorAll(".foot-stand li")];
-  const REST = "rotate(27deg)";
+  const REST = "none";
   const was = lid.style.transform; // the homepage also moves the lid, so give it back as we found it
 
   const hop = (img) => { if (!still.matches && !img.getAnimations().length) img.animate([{ transform: "none", easing: "ease-in" }, { transform: "scale(1.1, .88)", offset: 0.2, easing: "ease-out" }, { transform: "translateY(-22%) rotate(-5deg) scale(.97, 1.04)", offset: 0.5, easing: "ease-in" }, { transform: "scale(1.08, .92)", offset: 0.8, easing: "ease-out" }, { transform: "none" }], 480); };
@@ -26,7 +26,7 @@ if (location.protocol === "file:") document.querySelectorAll('a[href$="/"]:not([
     if (out) return;
     out = true;
     sign.classList.remove("packed");
-    lid.animate([{ transform: "rotate(0deg)", easing: "cubic-bezier(.2, .8, .3, 1)" }, { transform: "rotate(74deg)", offset: 0.16, easing: "linear" }, { transform: "rotate(68deg)", offset: 0.66, easing: "ease-in-out" }, { transform: "rotate(18deg)", offset: 0.86, easing: "ease-in-out" }, { transform: REST }], { duration: 1500 });
+    lid.animate([{ transform: "translateY(11%) scale(1, .92)", easing: "cubic-bezier(.2, .8, .3, 1)" }, { transform: "translateY(-16%) rotate(-9deg)", offset: 0.16, easing: "linear" }, { transform: "translateY(-14%) rotate(-7deg)", offset: 0.66, easing: "ease-in-out" }, { transform: "translateY(3%)", offset: 0.86, easing: "ease-in-out" }, { transform: REST }], { duration: 1500 });
     const box = sign.querySelector(".wordmark").getBoundingClientRect();
     const mouth = { x: box.left + (232 / 831) * box.width, y: box.top + (56 / 831) * box.width };
     all.filter((li) => li.offsetWidth).map((li) => ({ li, r: li.getBoundingClientRect() })).sort((a, b) => Math.abs(b.r.left - mouth.x) - Math.abs(a.r.left - mouth.x)).forEach(({ li, r }, i) => {
@@ -41,7 +41,7 @@ if (location.protocol === "file:") document.querySelectorAll('a[href$="/"]:not([
     });
   };
   sign.classList.add("packed");
-  lid.style.transform = "rotate(0deg)";
+  lid.style.transform = "translateY(11%) scale(1, .92)";
   // Wait for the pictures, so the lid never opens on nothing. Slow connections wait two seconds at most.
   const ready = () => Promise.race([Promise.all(all.filter((li) => li.offsetWidth).map((li) => { const img = li.querySelector("img"); img.loading = "eager"; return img.decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 2000))]);
   const go = () => { io.disconnect(); ready().then(() => { lid.style.transform = was; pop(); }); };

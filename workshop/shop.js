@@ -213,16 +213,22 @@
     let i = 0; while (a[i] && a[i] === b[i]) i++;
     return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
   };
+  // People use their own words, so words that mean the same thing find the same tools.
+  const SAME = ["photo picture image pic photos pictures images", "shrink compress smaller reduce squash", "join merge combine together", "sound audio song music mp3 tune", "video movie clip film mp4", "cut trim crop", "words text", "lock password protect encrypt", "unlock password", "sign signature", "bill invoice", "convert change turn", "captions subtitles subtitle caption srt", "money budget spending", "erase remove delete", "colour color colours colors", "split separate"].map((g) => g.split(" "));
+  const same = (w) => [w, ...SAME.filter((g) => g.includes(w)).flat()];
   const search = (q) => {
-    const want = words(q).filter((w) => !/^(a|an|the|to|my|into|from|for|of|in|and)$/.test(w));
+    const typed = words(q); const plain = typed.filter((w) => !/^(a|an|the|to|my|into|from|for|of|in|and|i|need|want|how|do|can|with|on|me|some|it|is|this|that|please|make)$/.test(w)); const want = plain.length ? plain : typed;
     if (!want.length) return all.map((t) => ({ t }));
-    return all.map((t) => {
-      const nameHit = want.every((w) => words(t.name).some((x) => near(w, x)));
-      const alias = t.covers.map((c) => ({ c, n: want.filter((w) => words(c).some((x) => near(w, x))).length, extra: words(c).length })).sort((a, b) => b.n - a.n || a.extra - b.extra)[0];
-      const full = alias && alias.n === want.length; const hay = words(`${t.name} ${t.line} ${t.covers.join(" ")}`);
-      const loose = want.every((w) => hay.some((x) => near(w, x)));
-      return { t, as: full && !nameHit ? alias.c : "", score: nameHit ? 3 : full ? 2 + 1 / (alias.extra + 1) : loose ? 1 : 0 };
-    }).filter((r) => r.score).sort((a, b) => b.score - a.score);
+    const ways = want.map(same); const hits = (list, exact) => want.filter((w, i) => (exact ? [w] : ways[i]).some((v) => list.some((x) => near(v, x)))).length;
+    const out = all.map((t) => {
+      const nameHit = hits(words(t.name), true) === want.length;
+      const alias = t.covers.map((c) => ({ c, own: hits(words(c), true), n: hits(words(c)), extra: words(c).length })).sort((a, b) => b.n - a.n || b.own - a.own || a.extra - b.extra)[0];
+      const full = alias && alias.n === want.length; const own = full && alias.own === want.length; const close = hits(words(`${t.name} ${t.find || ""}`)) === want.length;
+      const loose = hits(words(`${t.name} ${t.find || ""} ${t.line} ${t.covers.join(" ")}`));
+      return { t, as: full && !nameHit ? alias.c : "", score: nameHit ? 4 : own ? 2 + 1 / (alias.extra + 1) + (close ? 0.5 : 0) : close ? 2 : full ? 1 + 1 / (alias.extra + 1) : loose / (want.length + 0.01) };
+    }).sort((a, b) => b.score - a.score);
+    // Nothing matches every word: show what matches most of them.
+    const sure = out.filter((r) => r.score > 0.97); const best = out[0].score; return sure.length ? sure : best >= 0.5 - 0.01 ? out.filter((r) => r.score >= best - 0.001) : [];
   };
   const nice = (slug) => slug.split("-").map((w) => (/^(jpg|png|webp|avif|bmp|gif|ico|pdf|csv|json|css|html|svg|qr|sql|xml|url|vat|roi|emi|uuid|jwt|exif|ascii|tsv|ean|upc|pin|iso|px|bmi|cagr|sip|roas|ctr|cpm|cpc|gcd|lcm|dpi|rem|toc|tiff|epub|docx|pptx|gst|ocr|cv|pos|p2p|srt|vtt)$/.test(w) ? w.toUpperCase() : w === "webp" ? "WebP" : w)).join(" ").replace(/color/g, "colour").replace(/grayscale/g, "greyscale");
   const finder = $("#finder"); const q = $("#q"); let results = [];
@@ -314,16 +320,32 @@
 
   // "#calculator/bmi-calculator" opens a tool with one of its jobs already picked.
   const go = (id) => { if (location.hash === `#${id}`) route(); else location.hash = id; };
-  const route = async () => {
+  // Moving between the shelf and the bench: the tool you picked flies over and grows into place.
+  let from = null; let keep = 0; let first = true;
+  const route = () => {
+    const was = now; const swap = () => { const back = was && !byId[wanted()]; routeNow(); if (back) { paintRecent(); scrollTo({ top: held.length || location.hash.length > 5 && location.hash !== "#home" ? 0 : keep, behavior: "instant" }); } return back; };
+    if (first || still.matches || !document.startViewTransition || document.hidden) { first = false; swap(); return; }
+    const old = was ? $(".bench-icon", bench) : from?.isConnected ? from : null; if (old) old.style.viewTransitionName = "tool";
+    if (!was) keep = scrollY;
+    const vt = document.startViewTransition(() => {
+      if (old) old.style.viewTransitionName = "";
+      const back = swap(); const fresh = back ? $$(`#shelves a[data-tool="${was.id}"] img`).find((i) => i.offsetParent) : $(".bench-icon", bench);
+      if (old && fresh) { fresh.style.viewTransitionName = "tool"; vt.finished.finally(() => { fresh.style.viewTransitionName = ""; }); }
+    });
+    [vt.ready, vt.updateCallbackDone, vt.finished].forEach((p) => p.catch(() => {}));
+    from = null;
+  };
+  const wanted = () => { const [id] = decodeURIComponent(location.hash.slice(1)).split("/"); return byId[id] ? id : id === "home" || id === "shelves" || id.startsWith("room-") ? "" : document.body.dataset.tool || ""; };
+  const routeNow = async () => {
     const [id, job] = decodeURIComponent(location.hash.slice(1)).split("/"); const start = document.body.dataset.tool || "";
-    const want = byId[id] ? id : id === "home" || id === "shelves" || !start ? "" : start;
+    const want = byId[id] ? id : id === "home" || id === "shelves" || id.startsWith("room-") || !start ? "" : start;
     if (finder?.open) finder.close();
     if (!want) {
       if (now) { leave(); }
       home.hidden = false; story(""); $$(".home-only").forEach((s) => { s.hidden = s.id === "recent" && !store.read("recent", []).length; }); bench.hidden = true; document.title = document.body.dataset.title;
       document.body.style.removeProperty("--room");
       if (held.length) showPicks(false);
-      if (id === "shelves" || id.startsWith("room-")) { await pause(); document.getElementById(id)?.scrollIntoView(); }
+      if (id === "shelves" || id.startsWith("room-")) { picker?.(id.startsWith("room-") ? id.slice(5) : ""); await pause(); $("#shelves-title")?.scrollIntoView(); }
       return;
     }
     if (byId[want].own) { location.href = `${ROOT}tools/${want}/index.html`; return; }
@@ -612,10 +634,41 @@
       el("p", { class: "small" }, "Free to use, change and share. Just don’t sell it. ", el("a", { href: `${ROOT}tools/${t.id}/LICENSE.txt` }, "Licence"), " and ", el("a", { href: `${ROOT}tools/${t.id}/CREDITS.txt` }, "Credits"), t.libs.length ? ". This tool is built on other people’s work, and they’re all listed there." : ""));
   };
 
+  /* ---------- The picker: type it, or choose a room ---------- */
+  const picker = (() => {
+    const box = $("#pick-q"); if (!box) return null;
+    const found = $("#pick-found"); const sayIt = $("#pick-say"); const roomsNow = $$(".room"); const chips = $$("[data-room]", $("#pick-bar"));
+    const wide = () => getComputedStyle($(".shelf", roomsNow[0])).gridTemplateColumns.split(" ").length;
+    let room = ""; let cols = 0;
+    // With every room open, show a row from each. "See all" opens that room.
+    const fold = () => { const n = cols * (cols < 4 ? 2 : 1); roomsNow.forEach((r) => { const items = $$("li", r); const short = !room && items.length > n; items.forEach((li, i) => { li.hidden = short && i >= n; }); $(".more", r).hidden = !short; }); };
+    const paint = (move) => {
+      const text = box.value.trim(); const list = text ? search(text) : [];
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(!text && c.dataset.room === room)));
+      roomsNow.forEach((r) => { r.hidden = !!text || (!!room && r.id !== `room-${room}`); }); found.hidden = !text;
+      if (text) {
+        found.replaceChildren(...list.slice(0, 24).map(({ t, as }) => el("li", {}, el("a", { href: `#${spot({ t, as })}`, "data-tool": t.id, "data-spot": spot({ t, as }) }, el("img", { src: icon(t), width: "320", height: "320", alt: "" }), el("strong", {}, t.name), el("span", {}, as ? `Does ${nice(as)}` : t.line)))));
+        sayIt.textContent = list.length ? `${many(list.length, "tool")} can help. ${list[0].t.name} is the closest.` : "Otto looked everywhere. Try a plainer word, like “smaller” or “PDF”.";
+      } else { sayIt.textContent = ""; cols = wide(); if (!roomsNow[0].offsetParent) cols = Math.max(2, Math.min(8, Math.floor(innerWidth / 175))); fold(); }
+      window.Flow?.show($("#shelves"));
+      if (move && !still.matches) $$(text ? "#pick-found img" : ".room:not([hidden]) li:not([hidden]) img").slice(0, 24).forEach((im, i) => im.animate([{ transform: "translateY(-2.5rem) scale(.8)", opacity: 0 }, { transform: "scale(1.1, .88)", opacity: 1, offset: 0.6 }, { transform: "none" }], { duration: 340, delay: i * 16, easing: "ease-out", fill: "backwards" }));
+    };
+    const top = () => { const y = $("#pick-bar").getBoundingClientRect().top; if (y < 50 || y > innerHeight * 0.5) $("#pick-bar").scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" }); };
+    let wait = 0; box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(() => { paint(true); if ($("#pick-bar").getBoundingClientRect().top <= 50) $("#pick-bar").scrollIntoView({ behavior: "instant" }); }, 90); });
+    box.addEventListener("keydown", (e) => { if (e.key !== "Enter") return; e.preventDefault(); clearTimeout(wait); paint(); const a = $("#pick-found a"); if (a) go(a.dataset.spot); });
+    const choose = (id, move) => { room = id; if (move || id) box.value = ""; paint(move); };
+    chips.forEach((c) => c.addEventListener("click", () => { choose(c.dataset.room, true); top(); c.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }));
+    $$("[data-more]").forEach((b) => b.addEventListener("click", () => { choose(b.dataset.more, true); top(); chips.find((c) => c.dataset.room === room).focus({ preventScroll: true }); }));
+    let last = innerWidth; addEventListener("resize", () => { if (innerWidth === last) return; last = innerWidth; if (!box.value.trim()) paint(); });
+    paint();
+    return (id) => choose(id);
+  })();
+  $("[data-do=browse]")?.addEventListener("click", (e) => { e.preventDefault(); $("#shelves-title").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" }); if (matchMedia("(pointer: fine)").matches) $("#pick-q").focus({ preventScroll: true }); });
+
   /* ---------- Buttons on the home page ---------- */
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-tool]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    e.preventDefault(); const im = $("img", a); const t = byId[a.dataset.tool]; act(im, t); finder?.open && finder.close(); setTimeout(() => go(t.id), still.matches ? 0 : 160);
+    e.preventDefault(); const im = $("img", a); const t = byId[a.dataset.tool]; act(im, t); from = im; finder?.open && finder.close(); setTimeout(() => go(a.dataset.spot || t.id), still.matches ? 0 : 120);
   });
   document.addEventListener("pointerover", (e) => { const a = e.target.closest?.("a[data-tool]"); if (!a || e.pointerType !== "mouse" || a.contains(e.relatedTarget)) return; const im = $("img", a); if (!im.getAnimations().length) act(im, byId[a.dataset.tool]); });
   const press = (s, fn) => $$(s).forEach((b) => b.addEventListener("click", fn));
@@ -649,8 +702,11 @@
   const paper = $("#bill"); if (paper && !still.matches) { paper.classList.add("rolled"); new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); paper.classList.remove("rolled"); act($("#till"), byId["pdf-maker"], true); setTimeout(() => $("#till").getAnimations().forEach((a) => a.cancel()), 2300); }, { threshold: 0.35 }).observe(paper.parentElement); }
 
   Workshop.feed = feed; Workshop.form = form;
-  addEventListener("hashchange", () => { route(); if (!location.hash.slice(1) || location.hash === "#home") { paintRecent(); scrollTo(0, 0); } });
+  addEventListener("hashchange", route);
+  // Someone typed what they need on the front page: bring them straight to the answer.
+  const asked = new URLSearchParams(location.search).get("q");
   paintRecent(); route();
+  if (picker && asked !== null && !now) { $("#pick-q").value = asked.slice(0, 80); picker(""); $("#shelves-title").scrollIntoView({ behavior: "instant" }); }
   // Sent here by "Download the app" on the workshop page: go straight to the button.
   if (new URLSearchParams(location.search).has("get")) { const find = setInterval(() => { const b = $("#get-app"); if (!b) return; clearInterval(find); b.scrollIntoView({ block: "center" }); b.focus(); }, 100); setTimeout(() => clearInterval(find), 8000); }
   if ("serviceWorker" in navigator && location.protocol === "https:" && !only) addEventListener("load", () => navigator.serviceWorker.register(`${ROOT}tools/offline.js`).catch(() => {}));

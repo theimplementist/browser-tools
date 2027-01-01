@@ -1,0 +1,67 @@
+/*!
+ * Copyright (c) 2026 Vaibhav Singh Chauhan (The Open Sourced)
+ * MIT + Commons Clause: use it, change it, share it, don't sell it.
+ * Keep this note. Full text in LICENSE.txt
+ */
+/* How one thing leads to the next, on every page. The moving parts are in flow.js. */
+
+/* ---------- From page to page: the new page slides up like a sheet of card ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .fund { view-transition-name: fund; }
+  ::view-transition-group(fund) { z-index: 3; }
+  .nav .home, .nav .home-link { view-transition-name: logo; }
+  ::view-transition { background: var(--ink); }
+  ::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+  ::view-transition-old(root) { animation: sheet-away 300ms cubic-bezier(.4, 0, 1, 1) both; transform-origin: 50% 40%; }
+  ::view-transition-new(root) { animation: sheet-in 420ms cubic-bezier(.23, 1, .32, 1) both; }
+  ::view-transition-group(tool) { animation-duration: 480ms; animation-timing-function: cubic-bezier(.3, 1.3, .5, 1); z-index: 2; }
+  ::view-transition-old(tool), ::view-transition-new(tool) { height: 100%; width: 100%; object-fit: contain; }
+  @keyframes sheet-away { to { transform: scale(.94); opacity: .5; border-radius: 2.5rem; } }
+  @keyframes sheet-in { from { transform: translateY(100vh); border-radius: 2.5rem 2.5rem 0 0; } }
+}
+
+/* ---------- From section to section: each colour rolls up over the last one ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lip { position: relative; z-index: 1; margin-top: -3rem; border-top: 3rem solid transparent; background-clip: border-box; animation: lip linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes lip { from { border-radius: clamp(3rem, 9vw, 8rem) clamp(3rem, 9vw, 8rem) 0 0; } to { border-radius: 0; } }
+  }
+}
+
+/* ---------- Things waiting to arrive ---------- */
+[data-wait] { opacity: 0; }
+@media print { [data-wait] { opacity: 1; } }
+
+/* ---------- Answers to the pointer ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .wordmark .lid, .wordmark .ball { transform-box: fill-box; }
+  .tilt { transform-style: preserve-3d; transition: transform 260ms var(--ease-out); will-change: transform; }
+  .btn { transition: transform 140ms var(--ease-out), translate 220ms var(--ease-out), background-color 160ms ease; }
+}
+.sticker { position: fixed; left: 0; top: 0; z-index: 40; display: grid; place-items: center; width: 6.5rem; height: 6.5rem; margin: -3.25rem 0 0 -3.25rem; border-radius: 50%; background: var(--yellow); color: var(--ink); font: 800 1.15rem/1 var(--font-display); pointer-events: none; scale: 0; transition: scale 240ms var(--ease-out); }
+.sticker.up { scale: 1; }
+
+/* How far down the page you are */
+.along { position: fixed; inset: var(--bar, 0px) 0 auto; z-index: 21; height: .3rem; background: var(--orange); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+@supports (animation-timeline: scroll()) { .along { animation: along linear both; animation-timeline: scroll(root); } @keyframes along { to { transform: none; } } }
+@media (prefers-reduced-motion: reduce) { .along { display: none; } }
+
+/* ---------- The OwnCaptions bar: our own paid app, which pays for the free tools ---------- */
+:root:has(.fund) { --bar: 2.75rem; }
+body:has(> .fund) { padding-top: var(--bar); }
+.fund { position: fixed; inset: 0 0 auto; z-index: 30; display: block; height: var(--bar, 2.75rem); background: var(--card); color: var(--ink); text-decoration: none; }
+.fund:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
+.fund-in { display: flex; align-items: center; justify-content: center; gap: .8rem; height: 100%; padding-inline: var(--gutter); font: 500 1rem/1.2 var(--font-body); }
+.fund-name { flex: none; padding: .22rem .7rem .26rem; border: 2px solid var(--ink); border-radius: 999px; font: 700 .95rem/1.1 var(--font-display); transition: background-color 160ms ease; }
+.fund b { font-weight: 700; } .fund i { font-style: normal; padding: .1em .12em; margin: 0 -.12em; border-radius: .25em; }
+.fund svg { flex: none; transition: transform 220ms var(--ease-out); }
+.fund-short { display: none; }
+@media (max-width: 860px) { .fund-in { justify-content: flex-start; gap: .65rem; font-size: .875rem; } .fund-long { display: none; } .fund-short { display: inline; } .fund svg { margin-left: auto; } }
+@media (max-width: 520px) { .fund-short { display: block; } .fund-say { line-height: 1.15; } }
+/* The words light up one at a time, the way captions do: once when the page opens, and again when you point at it. */
+@media (prefers-reduced-motion: no-preference) { .fund i { animation: say-in 420ms calc(500ms + var(--i) * 360ms) ease-out backwards; } .fund:hover i, .fund:focus-visible i { animation-name: say-again; animation-delay: calc(var(--i) * 260ms); } @keyframes say-in { 15%, 75% { background: var(--yellow); } } @keyframes say-again { 15%, 75% { background: var(--yellow); } } }
+@media (hover: hover) and (pointer: fine) { .fund:hover .fund-name { background: var(--yellow); } .fund:hover svg { transform: translateX(.35rem); } }
+@media print { .fund { display: none; } body:has(> .fund) { padding-top: 0; } }
+/* The narrowest phones */
+@media (max-width: 360px) { .fund-in { gap: .5rem; font-size: .78rem; padding-inline: 1rem; } .fund-name { padding-inline: .5rem; font-size: .8rem; } .fund-say { white-space: nowrap; } .nav .wordmark { height: 1.7rem; } .nav .btn { padding-inline: 1rem; white-space: nowrap; } }
